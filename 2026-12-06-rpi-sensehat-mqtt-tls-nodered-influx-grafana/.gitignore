@@ -1,0 +1,4 @@
+.env
+mosquitto/config/passwd
+mosquitto/config/certs/
+ca.key

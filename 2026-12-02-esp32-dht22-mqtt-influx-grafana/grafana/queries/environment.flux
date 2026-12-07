@@ -1,0 +1,6 @@
+from(bucket: "iot")
+  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)
+  |> filter(fn: (r) => r._measurement == "environment")
+  |> filter(fn: (r) => r._field == "temperature")
+  |> filter(fn: (r) => r.device == "esp32-01")
+  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)
