@@ -14,8 +14,11 @@ Copy-and-paste IoT lab projects collected for Mario Meraz: Arduino, Raspberry Pi
 | 2026-12-04 | Arduino UNO R4 WiFi + HC-SR04 + SSD1306 | Prometheus `/metrics`, kube-prometheus-stack, Grafana dashboard | [2026-12-04-uno-r4-distance-prometheus-k8s/](2026-12-04-uno-r4-distance-prometheus-k8s/) |
 | 2026-12-05 | ESP32 + MAX30102 | MQTT over TLS, MongoDB time-series, Python ingest, Docker Compose *(telemedicine — educational only)* | [2026-12-05-esp32-max30102-mqtt-tls-mongodb/](2026-12-05-esp32-max30102-mqtt-tls-mongodb/) |
 | 2026-12-06 | Raspberry Pi + Sense HAT v2 | MQTT over TLS, Node-RED alerts, InfluxDB, Grafana provisioning | [2026-12-06-rpi-sensehat-mqtt-tls-nodered-influx-grafana/](2026-12-06-rpi-sensehat-mqtt-tls-nodered-influx-grafana/) |
+| 2026-12-07 | ESP32 + AD8232 ECG | Single-lead ECG at 250 Hz, MQTT over TLS, MongoDB time-series, heart-rate alerts, simulator *(telemedicine — educational only)* | [2026-12-07-esp32-ad8232-ecg-mqtt-tls-mongodb/](2026-12-07-esp32-ad8232-ecg-mqtt-tls-mongodb/) |
+| 2026-12-08 | ESP32 + BME280 | Deep-sleep sensor node, MQTT over TLS, HTTPS OTA updates, TimescaleDB + Grafana, Docker Compose | [2026-12-08-esp32-deepsleep-ota-mqtt-tls-timescale-grafana/](2026-12-08-esp32-deepsleep-ota-mqtt-tls-timescale-grafana/) |
+| 2026-12-09 | Arduino UNO R4 WiFi + MLX90614 + SSD1306 + HC-SR04 | Contactless fever-screening station, MQTT over TLS, Prometheus exporter and alerts, Grafana on k3s *(telemedicine — educational only)* | [2026-12-09-uno-r4-mlx90614-fever-k3s-prometheus-grafana/](2026-12-09-uno-r4-mlx90614-fever-k3s-prometheus-grafana/) |
 
-Telemedicine projects (the Sense HAT fall-detection monitor and the ESP32 pulse/SpO2 stack) are **for learning only**. They are not certified medical devices and must not be used to diagnose or monitor anyone for real.
+Telemedicine projects (the Sense HAT fall-detection monitor, the ESP32 pulse/SpO2 stack, the ESP32 AD8232 ECG monitor and the UNO R4 fever-screening station) are **for learning only**. They are not certified medical devices and must not be used to diagnose or monitor anyone for real.
 
 ## Extras
 
