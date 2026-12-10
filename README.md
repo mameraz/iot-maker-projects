@@ -17,8 +17,9 @@ Copy-and-paste IoT lab projects collected for Mario Meraz: Arduino, Raspberry Pi
 | 2026-12-07 | ESP32 + AD8232 ECG | Single-lead ECG at 250 Hz, MQTT over TLS, MongoDB time-series, heart-rate alerts, simulator *(telemedicine — educational only)* | [2026-12-07-esp32-ad8232-ecg-mqtt-tls-mongodb/](2026-12-07-esp32-ad8232-ecg-mqtt-tls-mongodb/) |
 | 2026-12-08 | ESP32 + BME280 | Deep-sleep sensor node, MQTT over TLS, HTTPS OTA updates, TimescaleDB + Grafana, Docker Compose | [2026-12-08-esp32-deepsleep-ota-mqtt-tls-timescale-grafana/](2026-12-08-esp32-deepsleep-ota-mqtt-tls-timescale-grafana/) |
 | 2026-12-09 | Arduino UNO R4 WiFi + MLX90614 + SSD1306 + HC-SR04 | Contactless fever-screening station, MQTT over TLS, Prometheus exporter and alerts, Grafana on k3s *(telemedicine — educational only)* | [2026-12-09-uno-r4-mlx90614-fever-k3s-prometheus-grafana/](2026-12-09-uno-r4-mlx90614-fever-k3s-prometheus-grafana/) |
+| 2026-12-10 | Raspberry Pi + Sense HAT v2 + ADS1115 + Grove GSR | Skin-response (EDA/GSR) logger with SCR detection and joystick markers, PostgreSQL 16 over TLS, Grafana, Docker Compose *(biomedicine — educational only)* | [2026-12-10-rpi-sensehat-gsr-eda-postgres-grafana/](2026-12-10-rpi-sensehat-gsr-eda-postgres-grafana/) |
 
-Telemedicine projects (the Sense HAT fall-detection monitor, the ESP32 pulse/SpO2 stack, the ESP32 AD8232 ECG monitor and the UNO R4 fever-screening station) are **for learning only**. They are not certified medical devices and must not be used to diagnose or monitor anyone for real.
+Telemedicine and biomedicine projects (the Sense HAT fall-detection monitor, the ESP32 pulse/SpO2 stack, the ESP32 AD8232 ECG monitor, the UNO R4 fever-screening station and the Raspberry Pi EDA/GSR logger) are **for learning only**. They are not certified medical devices and must not be used to diagnose or monitor anyone for real.
 
 ## Extras
 
@@ -28,7 +29,7 @@ Telemedicine projects (the Sense HAT fall-detection monitor, the ESP32 pulse/SpO
 
 ## Secrets
 
-Secret files are shipped only as templates (`.env.example`, `secrets.h.example`, `arduino_secrets.h.example`, `pi.env.example`) with placeholder values. Copy them to the real names (which are gitignored), then fill in your own Wi-Fi, broker, and database credentials. Never commit `.env`, `secrets.h`, `arduino_secrets.h`, `pi.env`, `certs/`, `*.key`, or Mosquitto `passwd` files.
+Secret files are shipped only as templates (`.env.example`, `secrets.h.example`, `arduino_secrets.h.example`, `pi.env.example`, `eda.env.example`) with placeholder values. Copy them to the real names (which are gitignored), then fill in your own Wi-Fi, broker, and database credentials. Never commit `.env`, `secrets.h`, `arduino_secrets.h`, `pi.env`, `eda.env`, `certs/`, `*.key`, or Mosquitto `passwd` files.
 
 Keep lab devices on an isolated IoT VLAN or SSID where you can. Plain HTTP Basic auth and MQTT without TLS are only for a closed lab network.
 
