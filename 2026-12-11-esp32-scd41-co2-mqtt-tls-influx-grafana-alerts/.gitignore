@@ -1,0 +1,4 @@
+.env
+certs/
+mosquitto/config/passwd
+secrets.h
