@@ -1,0 +1,23 @@
+
+[Unit]
+Description=Sense HAT v2 Prometheus exporter (mTLS)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=sensehat
+Group=sensehat
+EnvironmentFile=/etc/sensehat-exporter/sensehat-exporter.env
+# sense_hat/RTIMULib writes its settings under $HOME/.config
+Environment=HOME=/var/lib/sensehat-exporter
+StateDirectory=sensehat-exporter
+ExecStart=/opt/sensehat-exporter/venv/bin/python /opt/sensehat-exporter/sensehat_exporter.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
