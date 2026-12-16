@@ -1,0 +1,16 @@
+[Unit]
+Description=Sense HAT respiration monitor (educational only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Change User and paths if your Pi user is not "pi"
+User=pi
+WorkingDirectory=/home/pi/resp-monitor
+EnvironmentFile=/home/pi/resp-monitor/resp.env
+ExecStart=/home/pi/resp-monitor/.venv/bin/python /home/pi/resp-monitor/resp_monitor.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
