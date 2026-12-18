@@ -1,0 +1,35 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: arduino-distance-rules
+  namespace: monitoring
+  labels:
+    release: kps   # must match the Helm release so Prometheus picks it up
+spec:
+  groups:
+    - name: arduino-distance
+      rules:
+        - alert: ArduinoDistanceSensorDown
+          expr: up{job="arduino-r4-distance"} == 0
+          for: 2m
+          labels: { severity: warning }
+          annotations:
+            summary: "Arduino {{ $labels.device }} is not reachable"
+        - alert: ObjectTooClose
+          expr: |
+            iot_distance_cm{job="arduino-r4-distance"} < 10
+              and on(instance) iot_distance_valid{job="arduino-r4-distance"} == 1
+          for: 30s
+          labels: { severity: info }
+          annotations:
+            summary: "Object within {{ $value | printf \"%.1f\" }} cm of {{ $labels.device }}"
+        - alert: DistanceSensorReadErrors
+          expr: increase(iot_read_errors_total{job="arduino-r4-distance"}[10m]) > 20
+          labels: { severity: warning }
+          annotations:
+            summary: "HC-SR04 on {{ $labels.device }} is failing reads (check wiring)"
+        - alert: ArduinoWeakWiFi
+          expr: avg_over_time(iot_wifi_rssi_dbm{job="arduino-r4-distance"}[10m]) < -80
+          labels: { severity: info }
+          annotations:
+            summary: "Weak Wi-Fi on {{ $labels.device }}"

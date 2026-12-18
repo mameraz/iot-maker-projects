@@ -1,0 +1,20 @@
+// Latest vitals per device (last 5 min)
+from(bucket: "respiration")
+  |> range(start: -5m)
+  |> filter(fn: (r) => r._measurement == "vitals")
+  |> last()
+  |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value")
+
+// Longest apnea episode per device in the last 24 h (seconds)
+from(bucket: "respiration")
+  |> range(start: -24h)
+  |> filter(fn: (r) => r._measurement == "alert" and r._field == "apnea")
+  |> stateDuration(fn: (r) => r._value == 1, unit: 1s)
+  |> group(columns: ["device"])
+  |> max(column: "stateDuration")
+
+// Hourly mean respiration rate
+from(bucket: "respiration")
+  |> range(start: -24h)
+  |> filter(fn: (r) => r._measurement == "vitals" and r._field == "rr_bpm")
+  |> aggregateWindow(every: 1h, fn: mean, createEmpty: false)

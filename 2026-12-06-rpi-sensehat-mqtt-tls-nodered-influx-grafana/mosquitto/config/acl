@@ -1,0 +1,9 @@
+user pi1
+topic write home/pi1/env
+topic write home/pi1/status
+topic read home/pi1/cmd
+
+user nodered
+topic read home/+/env
+topic read home/+/status
+topic write home/+/cmd

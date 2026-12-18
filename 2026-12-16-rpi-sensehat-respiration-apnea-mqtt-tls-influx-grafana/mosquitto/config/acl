@@ -1,0 +1,6 @@
+# Telegraf: read-only on all respiration topics
+user telegraf
+topic read resp/#
+
+# Every device may write only under resp/<its-own-username>/
+pattern write resp/%u/#

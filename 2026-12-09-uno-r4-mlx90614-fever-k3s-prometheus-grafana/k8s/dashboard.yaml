@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vitals-dashboard
+  namespace: monitoring
+  labels: { grafana_dashboard: "1" }
+data:
+  fever-station.json: |
+    {
+      "title": "Fever Station (educational)",
+      "uid": "fever-station",
+      "schemaVersion": 39,
+      "refresh": "15s",
+      "time": { "from": "now-6h", "to": "now" },
+      "panels": [
+        { "type": "stat", "title": "Latest est. core °C", "gridPos": {"x":0,"y":0,"w":6,"h":6},
+          "datasource": {"type":"prometheus","uid":"prometheus"},
+          "targets": [{ "refId":"A", "expr": "vitals_est_core_temp_celsius", "legendFormat": "{{patient}}" }],
+          "fieldConfig": { "defaults": { "unit":"celsius", "decimals":1,
+            "thresholds": { "mode":"absolute", "steps": [
+              {"color":"blue","value":null}, {"color":"green","value":35}, {"color":"orange","value":37.5}, {"color":"red","value":38} ] } } } },
+        { "type": "stat", "title": "Since last reading", "gridPos": {"x":6,"y":0,"w":6,"h":6},
+          "datasource": {"type":"prometheus","uid":"prometheus"},
+          "targets": [{ "refId":"A", "expr": "time() - vitals_last_reading_timestamp_seconds", "legendFormat": "{{device}}" }],
+          "fieldConfig": { "defaults": { "unit":"s" } } },
+        { "type": "stat", "title": "Wi-Fi RSSI", "gridPos": {"x":12,"y":0,"w":6,"h":6},
+          "datasource": {"type":"prometheus","uid":"prometheus"},
+          "targets": [{ "refId":"A", "expr": "vitals_wifi_rssi_dbm" }],
+          "fieldConfig": { "defaults": { "unit":"dBm" } } },
+        { "type": "stat", "title": "Bad MQTT msgs (1h)", "gridPos": {"x":18,"y":0,"w":6,"h":6},
+          "datasource": {"type":"prometheus","uid":"prometheus"},
+          "targets": [{ "refId":"A", "expr": "sum(increase(vitals_mqtt_bad_messages_total[1h]))" }] },
+        { "type": "timeseries", "title": "Temperatures", "gridPos": {"x":0,"y":6,"w":24,"h":10},
+          "datasource": {"type":"prometheus","uid":"prometheus"},
+          "targets": [
+            { "refId":"A", "expr": "vitals_est_core_temp_celsius", "legendFormat": "est. core {{patient}}" },
+            { "refId":"B", "expr": "vitals_skin_temp_celsius", "legendFormat": "skin {{patient}}" },
+            { "refId":"C", "expr": "vitals_ambient_temp_celsius", "legendFormat": "ambient {{device}}" } ],
+          "fieldConfig": { "defaults": { "unit":"celsius", "custom": { "drawStyle":"points", "pointSize":6 } } } }
+      ]
+    }

@@ -1,0 +1,13 @@
+# Each device may only publish its own telemetry/status and read its own commands.
+# The MQTT username is the device id (incubator01, sim01, ...).
+pattern write lab/incubator/%u/telemetry
+pattern write lab/incubator/%u/status
+pattern read lab/incubator/%u/cmd/#
+
+user ingest
+topic read lab/incubator/+/telemetry
+topic read lab/incubator/+/status
+
+user operator
+topic write lab/incubator/+/cmd/#
+topic read lab/incubator/#

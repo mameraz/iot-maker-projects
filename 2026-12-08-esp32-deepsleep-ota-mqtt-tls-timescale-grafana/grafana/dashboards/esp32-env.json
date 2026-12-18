@@ -1,0 +1,65 @@
+{
+  "uid": "esp32-env-tsdb",
+  "title": "ESP32 environment nodes (TimescaleDB)",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "refresh": "1m",
+  "time": { "from": "now-24h", "to": "now" },
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "Temperature",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "tsdb" },
+      "fieldConfig": { "defaults": { "unit": "celsius" }, "overrides": [] },
+      "targets": [{
+        "refId": "A", "editorMode": "code", "rawQuery": true, "format": "time_series",
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "tsdb" },
+        "rawSql": "SELECT $__timeGroupAlias(time, $__interval), device_id AS metric, avg(temp_c) AS value FROM readings WHERE $__timeFilter(time) GROUP BY 1, 2 ORDER BY 1"
+      }]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "Relative humidity",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "tsdb" },
+      "fieldConfig": { "defaults": { "unit": "humidity" }, "overrides": [] },
+      "targets": [{
+        "refId": "A", "editorMode": "code", "rawQuery": true, "format": "time_series",
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "tsdb" },
+        "rawSql": "SELECT $__timeGroupAlias(time, $__interval), device_id AS metric, avg(humidity_pct) AS value FROM readings WHERE $__timeFilter(time) GROUP BY 1, 2 ORDER BY 1"
+      }]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Pressure",
+      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "tsdb" },
+      "fieldConfig": { "defaults": { "unit": "pressurehpa" }, "overrides": [] },
+      "targets": [{
+        "refId": "A", "editorMode": "code", "rawQuery": true, "format": "time_series",
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "tsdb" },
+        "rawSql": "SELECT $__timeGroupAlias(time, $__interval), device_id AS metric, avg(pressure_hpa) AS value FROM readings WHERE $__timeFilter(time) GROUP BY 1, 2 ORDER BY 1"
+      }]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Battery voltage (min per interval)",
+      "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "tsdb" },
+      "fieldConfig": { "defaults": { "unit": "volt" }, "overrides": [] },
+      "targets": [{
+        "refId": "A", "editorMode": "code", "rawQuery": true, "format": "time_series",
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "tsdb" },
+        "rawSql": "SELECT $__timeGroupAlias(time, $__interval), device_id AS metric, min(vbat_v) AS value FROM readings WHERE $__timeFilter(time) AND vbat_v IS NOT NULL GROUP BY 1, 2 ORDER BY 1"
+      }]
+    },
+    {
+      "id": 5, "type": "table", "title": "Node health",
+      "gridPos": { "x": 0, "y": 16, "w": 24, "h": 7 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "tsdb" },
+      "targets": [{
+        "refId": "A", "editorMode": "code", "rawQuery": true, "format": "table",
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "tsdb" },
+        "rawSql": "SELECT device_id, max(time) AS last_seen, round((extract(epoch FROM now() - max(time)) / 60)::numeric, 1) AS minutes_since, (array_agg(fw_version ORDER BY time DESC))[1] AS fw, (array_agg(rssi_dbm ORDER BY time DESC))[1] AS rssi_dbm, (array_agg(boot_count ORDER BY time DESC))[1] AS boots FROM readings WHERE time > now() - interval '7 days' GROUP BY device_id ORDER BY device_id"
+      }]
+    }
+  ]
+}

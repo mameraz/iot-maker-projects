@@ -1,0 +1,14 @@
+[Unit]
+Description=Sense HAT MQTT publisher
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+EnvironmentFile=/home/pi/iot/pi.env
+ExecStart=/home/pi/iot/venv/bin/python /home/pi/iot/sensehat_mqtt.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

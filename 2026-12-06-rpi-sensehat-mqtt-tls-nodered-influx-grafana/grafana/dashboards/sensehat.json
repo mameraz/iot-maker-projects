@@ -1,0 +1,26 @@
+{
+  "uid": "sensehat-env",
+  "title": "Sense HAT Environment",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "time": {"from": "now-6h", "to": "now"},
+  "panels": [
+    {"id": 1, "type": "timeseries", "title": "Temperature (°C)",
+     "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+     "datasource": {"type": "influxdb", "uid": "influx"},
+     "fieldConfig": {"defaults": {"unit": "celsius"}, "overrides": []},
+     "targets": [{"refId": "A", "query": "from(bucket: \"iot\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"env\" and r._field == \"temperature_c\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"}]},
+    {"id": 2, "type": "timeseries", "title": "Humidity (%)",
+     "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+     "datasource": {"type": "influxdb", "uid": "influx"},
+     "fieldConfig": {"defaults": {"unit": "humidity",
+       "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 60}]},
+       "custom": {"thresholdsStyle": {"mode": "line"}}}, "overrides": []},
+     "targets": [{"refId": "A", "query": "from(bucket: \"iot\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"env\" and r._field == \"humidity\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"}]},
+    {"id": 3, "type": "timeseries", "title": "Pressure (hPa)",
+     "gridPos": {"x": 0, "y": 8, "w": 24, "h": 8},
+     "datasource": {"type": "influxdb", "uid": "influx"},
+     "fieldConfig": {"defaults": {"unit": "pressurehpa"}, "overrides": []},
+     "targets": [{"refId": "A", "query": "from(bucket: \"iot\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"env\" and r._field == \"pressure_hpa\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"}]}
+  ]
+}

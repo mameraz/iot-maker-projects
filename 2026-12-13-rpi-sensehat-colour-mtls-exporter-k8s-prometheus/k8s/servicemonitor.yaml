@@ -1,0 +1,36 @@
+
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: sensehat-exporter
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: sensehat-exporter
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sensehat-exporter
+  namespaceSelector:
+    matchNames:
+      - monitoring
+  endpoints:
+    - port: https-metrics
+      scheme: https
+      interval: 15s
+      scrapeTimeout: 10s
+      tlsConfig:
+        serverName: sensehat-exporter
+        ca:
+          secret:
+            name: sensehat-scrape-tls
+            key: ca.crt
+        cert:
+          secret:
+            name: sensehat-scrape-tls
+            key: tls.crt
+        keySecret:
+          name: sensehat-scrape-tls
+          key: tls.key
+      relabelings:
+        - targetLabel: location
+          replacement: home-lab

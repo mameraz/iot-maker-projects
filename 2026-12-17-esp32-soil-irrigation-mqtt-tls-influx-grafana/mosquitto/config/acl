@@ -1,0 +1,10 @@
+# Telegraf only reads
+user telegraf
+topic read garden/#
+
+# Operator account: sends commands and retained config, can watch everything
+user ops
+topic readwrite garden/#
+
+# Every device may only use its own subtree: garden/<its-username>/...
+pattern readwrite garden/%u/#

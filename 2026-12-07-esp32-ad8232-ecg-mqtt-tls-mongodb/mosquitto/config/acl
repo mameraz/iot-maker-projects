@@ -1,0 +1,5 @@
+user ecg01
+topic write ecg/ecg01/#
+
+user ingest
+topic read ecg/+/#

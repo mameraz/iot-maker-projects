@@ -1,0 +1,54 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "8883:8883"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config:ro
+      - ./certs:/mosquitto/certs:ro
+      - mosq-data:/mosquitto/data
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASS}
+      MONGO_APP_USER: ${MONGO_APP_USER}
+      MONGO_APP_PASS: ${MONGO_APP_PASS}
+    ports:
+      - "127.0.0.1:27017:27017"   # localhost only
+    volumes:
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/init.js:ro
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ingest:
+    build: ./ingest
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "8883"
+      MQTT_USER: ${MQTT_INGEST_USER}
+      MQTT_PASS: ${MQTT_INGEST_PASS}
+      MONGO_USER: ${MONGO_APP_USER}
+      MONGO_PASS: ${MONGO_APP_PASS}
+      SPO2_LOW: ${SPO2_LOW}
+      HR_LOW: ${HR_LOW}
+      HR_HIGH: ${HR_HIGH}
+    volumes:
+      - ./certs/ca.crt:/certs/ca.crt:ro
+
+volumes:
+  mosq-data:
+  mongo-data:

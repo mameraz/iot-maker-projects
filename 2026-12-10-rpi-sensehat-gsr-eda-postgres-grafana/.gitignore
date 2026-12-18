@@ -1,0 +1,12 @@
+# secrets and certificates
+.env
+eda.env
+certs/
+*.key
+*.crt
+*.srl
+*.pem
+# python
+.venv/
+__pycache__/
+*.pyc
