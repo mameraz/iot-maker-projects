@@ -1,0 +1,9 @@
+# Per-device least-privilege ACL: device user <u_id> can only publish its own topics
+pattern write dosing/%u/telemetry
+pattern write dosing/%u/status
+pattern write dosing/%u/fault
+pattern read  dosing/%u/config
+
+# Ingest worker can only subscribe to dosing topics
+user ingest
+topic read dosing/#

@@ -1,0 +1,48 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: benchtop-dosing-safety
+    folder: Biomedicine Lab
+    interval: 30s
+    rules:
+      - uid: dosing-fault-active
+        title: Benchtop Pump Fault Triggered
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 120, to: 0 }
+            datasourceUid: timescaledb-dosing
+            model:
+              format: table
+              rawSql: "SELECT COUNT(*) AS faults FROM dosing_faults WHERE time > NOW() - INTERVAL '2 minutes';"
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+        for: 0s
+        annotations:
+          summary: "A benchtop dosing safety interlock or LWT offline event fired in the last 2 minutes."
+      - uid: dosing-grav-drift
+        title: Gravimetric Delivery Drift > 10%
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 180, to: 0 }
+            datasourceUid: timescaledb-dosing
+            model:
+              format: table
+              rawSql: "SELECT COALESCE(MAX(ABS(grav_error_pct)), 0) AS max_err FROM dosing_telemetry WHERE time > NOW() - INTERVAL '3 minutes' AND state = 'DOSING';"
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [10] }
+        for: 30s
+        annotations:
+          summary: "Gravimetric scale volume diverged from stepper volume by more than 10%."
