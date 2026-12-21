@@ -1,0 +1,6 @@
+# Telegraf may read everything under pihealth/
+user telegraf
+topic read pihealth/#
+
+# Every device user may write only to pihealth/<its own username>/...
+pattern write pihealth/%u/#
