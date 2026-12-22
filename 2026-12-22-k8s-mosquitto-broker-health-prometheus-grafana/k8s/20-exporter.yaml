@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mosquitto-sys-exporter
+  namespace: iot-broker
+  labels: {app: mosquitto-sys-exporter}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: mosquitto-sys-exporter}
+  template:
+    metadata:
+      labels: {app: mosquitto-sys-exporter}
+    spec:
+      containers:
+        - name: exporter
+          image: mosquitto-sys-exporter:1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: MQTT_HOST, value: mosquitto}
+            - {name: MQTT_PORT, value: "1883"}
+            - name: MQTT_USERNAME
+              valueFrom: {secretKeyRef: {name: exporter-mqtt, key: username}}
+            - name: MQTT_PASSWORD
+              valueFrom: {secretKeyRef: {name: exporter-mqtt, key: password}}
+          ports:
+            - {name: metrics, containerPort: 9344}
+          readinessProbe:
+            httpGet: {path: /metrics, port: metrics}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {memory: 96Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mosquitto-sys-exporter
+  namespace: iot-broker
+  labels: {app: mosquitto-sys-exporter}
+spec:
+  selector: {app: mosquitto-sys-exporter}
+  ports:
+    - {name: metrics, port: 9344, targetPort: metrics}

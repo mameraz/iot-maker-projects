@@ -1,0 +1,45 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: mosquitto-broker-health
+  namespace: iot-broker
+  labels:
+    release: kube-prometheus-stack   # must match your Helm release name
+spec:
+  groups:
+    - name: mosquitto.rules
+      rules:
+        - alert: MosquittoExporterDown
+          expr: up{job="mosquitto-sys-exporter"} == 0
+          for: 2m
+          labels: {severity: critical}
+          annotations:
+            summary: Mosquitto exporter is not being scraped
+        - alert: MosquittoBrokerUnreachable
+          expr: mosquitto_exporter_broker_connected == 0
+          for: 1m
+          labels: {severity: critical}
+          annotations:
+            summary: Exporter lost its MQTT session with the broker
+        - alert: MosquittoNoSysMessages
+          expr: time() - mosquitto_exporter_last_sys_message_timestamp_seconds > 60
+          for: 1m
+          labels: {severity: warning}
+          annotations:
+            summary: No $SYS statistics received for over a minute
+        - alert: MosquittoNoDevicesConnected
+          expr: mosquitto_clients_connected <= 1
+          for: 10m
+          labels: {severity: warning}
+          annotations:
+            summary: Only the exporter (or nobody) is connected; devices may be offline
+        - alert: MosquittoMessagesDropped
+          expr: increase(mosquitto_publish_messages_dropped_total[5m]) > 0
+          labels: {severity: warning}
+          annotations:
+            summary: Broker dropped PUBLISH messages in the last 5 minutes
+        - alert: MosquittoRestarted
+          expr: mosquitto_uptime_seconds < 120
+          labels: {severity: info}
+          annotations:
+            summary: Mosquitto restarted recently

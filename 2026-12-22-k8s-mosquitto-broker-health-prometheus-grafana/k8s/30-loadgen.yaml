@@ -1,0 +1,37 @@
+# Optional: publishes a fake temperature reading once a second so the dashboard has data.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgen
+  namespace: iot-broker
+  labels: {app: loadgen}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: loadgen}
+  template:
+    metadata:
+      labels: {app: loadgen}
+    spec:
+      containers:
+        - name: pub
+          image: eclipse-mosquitto:2.0.20
+          env:
+            - name: MQTT_USER
+              valueFrom: {secretKeyRef: {name: device-mqtt, key: username}}
+            - name: MQTT_PASS
+              valueFrom: {secretKeyRef: {name: device-mqtt, key: password}}
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              while true; do
+                mosquitto_pub -h mosquitto -u "$MQTT_USER" -P "$MQTT_PASS" \
+                  -t devices/sim/temp -m "$(( $(date +%s) % 10 + 20 ))" || true
+                sleep 1
+              done
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {memory: 64Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}

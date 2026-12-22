@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: mosquitto-sys-exporter
+  namespace: iot-broker
+  labels:
+    release: kube-prometheus-stack   # must match your Helm release name
+spec:
+  selector:
+    matchLabels: {app: mosquitto-sys-exporter}
+  namespaceSelector:
+    matchNames: [iot-broker]
+  endpoints:
+    - port: metrics
+      interval: 15s
