@@ -1,0 +1,9 @@
+# Device can publish only to its own telemetry and LWT status topics
+user ppg-uno-r4-01
+topic write biomed/ppg/uno-r4-01/summary
+topic write biomed/ppg/uno-r4-01/status
+
+# Ingest service can subscribe to all PPG nodes (read-only)
+user ppg-ingest
+topic read biomed/ppg/+/summary
+topic read biomed/ppg/+/status
