@@ -1,0 +1,21 @@
+[Unit]
+Description=Sense HAT v2 fridge monitor (MQTT TLS)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=fridge
+Group=fridge
+SupplementaryGroups=i2c gpio
+EnvironmentFile=/etc/fridge/pi.env
+ExecStart=/opt/fridge/venv/bin/python /opt/fridge/fridge_monitor.py
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
