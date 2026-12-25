@@ -1,0 +1,265 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mosquitto-health-dashboard
+  namespace: iot-broker
+  labels:
+    grafana_dashboard: "1"   # picked up by the kube-prometheus-stack Grafana sidecar
+data:
+  mosquitto-health.json: |
+    {
+      "title": "Mosquitto broker health",
+      "uid": "mosquitto-health",
+      "schemaVersion": 39,
+      "version": 1,
+      "refresh": "15s",
+      "time": {
+        "from": "now-1h",
+        "to": "now"
+      },
+      "tags": [
+        "iot",
+        "mqtt"
+      ],
+      "panels": [
+        {
+          "id": 1,
+          "title": "Connected clients",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 0,
+            "w": 6,
+            "h": 5
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "mosquitto_clients_connected",
+              "legendFormat": ""
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "title": "Uptime",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 6,
+            "y": 0,
+            "w": 6,
+            "h": 5
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "mosquitto_uptime_seconds",
+              "legendFormat": ""
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "title": "Subscriptions",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 0,
+            "w": 6,
+            "h": 5
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "mosquitto_subscriptions",
+              "legendFormat": ""
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "title": "Dropped PUBLISH (5m)",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 18,
+            "y": 0,
+            "w": 6,
+            "h": 5
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "increase(mosquitto_publish_messages_dropped_total[5m])",
+              "legendFormat": ""
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "title": "Message rate",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 5,
+            "w": 12,
+            "h": 8
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "rate(mosquitto_messages_received_total[1m])",
+              "legendFormat": "received/s"
+            },
+            {
+              "refId": "B",
+              "expr": "rate(mosquitto_messages_sent_total[1m])",
+              "legendFormat": "sent/s"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "title": "Bandwidth",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 5,
+            "w": 12,
+            "h": 8
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "Bps"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "rate(mosquitto_bytes_received_total[1m])",
+              "legendFormat": "in B/s"
+            },
+            {
+              "refId": "B",
+              "expr": "rate(mosquitto_bytes_sent_total[1m])",
+              "legendFormat": "out B/s"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "title": "Broker heap",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 13,
+            "w": 12,
+            "h": 8
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "mosquitto_heap_bytes",
+              "legendFormat": "current"
+            },
+            {
+              "refId": "B",
+              "expr": "mosquitto_heap_max_bytes",
+              "legendFormat": "peak"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "title": "Seconds since last $SYS message",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 13,
+            "w": 12,
+            "h": 8
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "time() - mosquitto_exporter_last_sys_message_timestamp_seconds",
+              "legendFormat": ""
+            }
+          ]
+        }
+      ]
+    }

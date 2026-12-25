@@ -1,0 +1,3 @@
+certs/
+passwd
+arduino_secrets.h

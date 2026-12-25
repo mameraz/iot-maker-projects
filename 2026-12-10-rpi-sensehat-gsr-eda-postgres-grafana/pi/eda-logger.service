@@ -1,0 +1,17 @@
+# Copy to /etc/systemd/system/eda-logger.service.
+# Replace "pi" and /home/pi/eda with your user and the folder holding eda_logger.py.
+[Unit]
+Description=EDA/GSR logger (Sense HAT + ADS1115 -> PostgreSQL over TLS)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/eda
+EnvironmentFile=/home/pi/eda/eda.env
+ExecStart=/home/pi/eda/.venv/bin/python /home/pi/eda/eda_logger.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

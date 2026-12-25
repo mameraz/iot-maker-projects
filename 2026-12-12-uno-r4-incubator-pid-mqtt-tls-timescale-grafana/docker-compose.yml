@@ -1,0 +1,90 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "8883:8883"            # TLS only, no plaintext listener
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./certs:/mosquitto/certs:ro
+      - mosquitto-data:/mosquitto/data
+
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: incubator
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      INGEST_DB_PASSWORD: ${INGEST_DB_PASSWORD:?set in .env}
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:?set in .env}
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - tsdb-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d incubator"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  ingest:
+    build: ./ingest
+    restart: unless-stopped
+    depends_on:
+      mosquitto:
+        condition: service_started
+      timescaledb:
+        condition: service_healthy
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "8883"
+      MQTT_USER: ingest
+      MQTT_PASSWORD: ${INGEST_MQTT_PASSWORD:?set in .env}
+      MQTT_CA: /certs/ca.crt
+      DB_HOST: timescaledb
+      DB_NAME: incubator
+      DB_USER: ingest
+      DB_PASSWORD: ${INGEST_DB_PASSWORD:?set in .env}
+      DEVIATION_ALERT_C: "1.0"
+      DEVIATION_ALERT_SAMPLES: "12"
+    volumes:
+      - ./certs/ca.crt:/certs/ca.crt:ro
+
+  sim:                          # optional: docker compose --profile sim up sim
+    build: ./ingest
+    profiles: ["sim"]
+    depends_on:
+      - mosquitto
+    command: ["python", "-u", "sim.py"]
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "8883"
+      MQTT_CA: /certs/ca.crt
+      SIM_DEVICE_ID: sim01
+      SIM_MQTT_PASSWORD: ${SIM_MQTT_PASSWORD:?set in .env}
+      SIM_SPEED: "20"
+    volumes:
+      - ./certs/ca.crt:/certs/ca.crt:ro
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    restart: unless-stopped
+    depends_on:
+      - timescaledb
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:?set in .env}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/dashboards:ro
+      - grafana-data:/var/lib/grafana
+
+volumes:
+  mosquitto-data:
+  tsdb-data:
+  grafana-data:

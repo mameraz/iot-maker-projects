@@ -1,0 +1,13 @@
+# Secrets and generated material
+.env
+arduino_secrets.h
+certs/
+mosquitto/config/passwd
+*.key
+*.pem
+*.crt
+*.csr
+*.srl
+# Python
+__pycache__/
+*.pyc

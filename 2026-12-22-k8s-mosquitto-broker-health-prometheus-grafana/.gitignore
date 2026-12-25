@@ -1,0 +1,9 @@
+# Generated secrets: never commit
+secrets/
+*.passwd
+passwd
+.env
+*.pem
+*.key
+__pycache__/
+.venv/

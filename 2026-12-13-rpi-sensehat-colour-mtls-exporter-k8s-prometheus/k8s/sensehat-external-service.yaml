@@ -1,0 +1,31 @@
+
+# Selector-less Service + manual Endpoints pointing at the Pi outside the cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: sensehat-exporter
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: sensehat-exporter
+spec:
+  clusterIP: None
+  ports:
+    - name: https-metrics
+      port: 9105
+      targetPort: 9105
+      protocol: TCP
+---
+apiVersion: v1
+kind: Endpoints
+metadata:
+  name: sensehat-exporter
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: sensehat-exporter
+subsets:
+  - addresses:
+      - ip: 192.168.1.50   # <-- change to your Pi's LAN IP
+    ports:
+      - name: https-metrics
+        port: 9105
+        protocol: TCP

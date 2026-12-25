@@ -1,0 +1,8 @@
+# Telegraf may only read sensor state
+user telegraf
+topic read air/+/state
+topic read air/+/status
+
+# Each device may only write under its own prefix
+user esp32-air-01
+topic write air/esp32-air-01/#

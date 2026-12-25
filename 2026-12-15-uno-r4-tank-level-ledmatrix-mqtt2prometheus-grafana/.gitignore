@@ -1,0 +1,6 @@
+.env
+certs/
+mosquitto/auth/
+firmware/**/arduino_secrets.h
+__pycache__/
+.venv/

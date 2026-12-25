@@ -1,0 +1,13 @@
+# Local secrets & generated PKI — never commit
+.env
+firmware/uno_r4_syringe_dosing/arduino_secrets.h
+pki/
+mosquitto/certs/
+mosquitto/auth/
+*.key
+*.pem
+*.crt
+*.srl
+__pycache__/
+*.pyc
+.DS_Store

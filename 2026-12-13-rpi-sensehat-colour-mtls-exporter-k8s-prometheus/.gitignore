@@ -1,0 +1,15 @@
+
+# Generated TLS material: never commit
+certs/
+*.key
+*.crt
+*.csr
+*.srl
+# Local config
+*.env
+!*.env.example
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

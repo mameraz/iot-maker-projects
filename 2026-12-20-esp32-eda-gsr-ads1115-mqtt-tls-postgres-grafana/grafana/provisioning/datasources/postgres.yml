@@ -1,0 +1,14 @@
+apiVersion: 1
+datasources:
+  - name: EDA Postgres
+    uid: eda-pg
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: postgres:5432
+    user: grafana_ro
+    jsonData:
+      database: eda
+      sslmode: disable
+      postgresVersion: 1600
+    secureJsonData:
+      password: $GRAFANA_DB_PASSWORD

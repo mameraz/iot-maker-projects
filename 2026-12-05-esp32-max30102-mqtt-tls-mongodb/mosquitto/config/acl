@@ -1,0 +1,11 @@
+user esp32-p001
+topic write clinic/vitals/p001
+topic write clinic/status/p001
+topic read clinic/alerts/p001
+
+user ingest
+topic read clinic/vitals/#
+topic write clinic/alerts/#
+
+user ops
+topic read clinic/#

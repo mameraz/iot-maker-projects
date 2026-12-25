@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Builds mosquitto/config/passwd (gitignored) from the passwords in .env.
+set -euo pipefail
+cd "$(dirname "$0")"
+[ -f .env ] || { echo "Create .env from .env.example first"; exit 1; }
+set -a; . ./.env; set +a
+
+docker run --rm -v "$PWD/mosquitto/config:/mosquitto/config" eclipse-mosquitto:2 sh -c '
+  f=/mosquitto/config/passwd
+  mosquitto_passwd -b -c "$f" "$1" "$2" &&
+  mosquitto_passwd -b "$f" ingest "$3" &&
+  mosquitto_passwd -b "$f" operator "$4" &&
+  mosquitto_passwd -b "$f" sim01 "$5" &&
+  chmod 0700 "$f"
+' _ "$DEVICE_MQTT_USER" "$DEVICE_MQTT_PASSWORD" "$INGEST_MQTT_PASSWORD" \
+    "$OPERATOR_MQTT_PASSWORD" "$SIM_MQTT_PASSWORD"
+echo "Wrote mosquitto/config/passwd (users: $DEVICE_MQTT_USER, ingest, operator, sim01)"

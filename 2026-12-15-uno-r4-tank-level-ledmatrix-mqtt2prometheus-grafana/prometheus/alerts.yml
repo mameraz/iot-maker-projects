@@ -1,0 +1,38 @@
+groups:
+  - name: tank-level
+    rules:
+      - alert: TankLevelLow
+        expr: tank_alarm_low == 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tank {{ $labels.sensor }} is below its low-level threshold"
+      - alert: TankLevelHigh
+        expr: tank_alarm_high == 1
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Tank {{ $labels.sensor }} is near overflow"
+      - alert: TankSensorNoEcho
+        expr: tank_reading_valid == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tank {{ $labels.sensor }}: no valid ultrasonic echo for 5 minutes"
+      - alert: TankNodeSilent
+        # One rule per tank: absent_over_time needs the label to know what is missing.
+        expr: absent_over_time(tank_reading_valid{sensor="tank01"}[5m])
+        labels:
+          severity: critical
+        annotations:
+          summary: "tank01 has not reported for 5 minutes"
+      - alert: TankDrainingFast
+        expr: deriv(tank_level_percent[15m]) * 3600 < -30
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tank {{ $labels.sensor }} is dropping faster than 30 %/h (leak?)"
