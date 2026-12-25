@@ -1,0 +1,11 @@
+# Per-device ACLs. The device username must equal its DEVICE_ID.
+
+user spiro-01
+topic write telemed/spiro/spiro-01/telemetry
+topic write telemed/spiro/spiro-01/event
+topic write telemed/spiro/spiro-01/status
+
+user ingest
+topic read telemed/spiro/+/telemetry
+topic read telemed/spiro/+/event
+topic read telemed/spiro/+/status

@@ -1,0 +1,385 @@
+{
+  "uid": "spiro-mpxv7002",
+  "title": "Educational Spirometry (ESP32 + MPXV7002DP)",
+  "tags": [
+    "iot",
+    "spirometry",
+    "educational"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "device",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "spiro-timescale"
+        },
+        "query": "SELECT DISTINCT device_id FROM spiro_telemetry ORDER BY 1",
+        "refresh": 2,
+        "includeAll": false
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Latest PEF",
+      "datasource": {
+        "type": "postgres",
+        "uid": "spiro-timescale"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "spiro-timescale"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT pef_l_min FROM spiro_maneuvers WHERE device_id = '$device' ORDER BY time DESC LIMIT 1"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Latest FEV1",
+      "datasource": {
+        "type": "postgres",
+        "uid": "spiro-timescale"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "spiro-timescale"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT fev1_l FROM spiro_maneuvers WHERE device_id = '$device' ORDER BY time DESC LIMIT 1"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 2
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Latest FVC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "spiro-timescale"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "spiro-timescale"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT fvc_l FROM spiro_maneuvers WHERE device_id = '$device' ORDER BY time DESC LIMIT 1"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 2
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Latest FEV1/FVC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "spiro-timescale"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "spiro-timescale"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT fev1_fvc FROM spiro_maneuvers WHERE device_id = '$device' ORDER BY time DESC LIMIT 1"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 2
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Respiration rate",
+      "datasource": {
+        "type": "postgres",
+        "uid": "spiro-timescale"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "spiro-timescale"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT resp_bpm FROM spiro_telemetry WHERE device_id = '$device' ORDER BY time DESC LIMIT 1"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 1
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Flow now",
+      "datasource": {
+        "type": "postgres",
+        "uid": "spiro-timescale"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "spiro-timescale"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT flow_l_min FROM spiro_telemetry WHERE device_id = '$device' ORDER BY time DESC LIMIT 1"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Flow (L/min) and differential pressure",
+      "datasource": {
+        "type": "postgres",
+        "uid": "spiro-timescale"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 16,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "spiro-timescale"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time AS \"time\", flow_l_min, pressure_kpa FROM spiro_telemetry WHERE device_id = '$device' AND $__timeFilter(time) ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 8
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Tidal respiration rate",
+      "datasource": {
+        "type": "postgres",
+        "uid": "spiro-timescale"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "spiro-timescale"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time AS \"time\", resp_bpm FROM spiro_telemetry WHERE device_id = '$device' AND $__timeFilter(time) ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "type": "table",
+      "title": "Forced maneuvers",
+      "datasource": {
+        "type": "postgres",
+        "uid": "spiro-timescale"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "spiro-timescale"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT time, device_id, pef_l_min, fev1_l, fvc_l, fev1_fvc, duration_s FROM spiro_maneuvers WHERE device_id = '$device' AND $__timeFilter(time) ORDER BY time DESC LIMIT 50"
+        }
+      ]
+    }
+  ]
+}
