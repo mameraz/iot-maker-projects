@@ -1,0 +1,13 @@
+# Generated secrets and certificates: never commit
+firmware/power_node/arduino_secrets.h
+certs/
+*.key
+*.crt
+*.csr
+*.srl
+*.pem
+passwd
+.env
+__pycache__/
+*.pyc
+.venv/

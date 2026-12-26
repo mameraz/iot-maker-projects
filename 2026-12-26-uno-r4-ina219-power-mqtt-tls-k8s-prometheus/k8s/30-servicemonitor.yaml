@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: ina219-power-exporter
+  namespace: iot-power
+  labels:
+    release: kube-prometheus-stack   # must match your Helm release name
+spec:
+  selector:
+    matchLabels: {app: ina219-power-exporter}
+  namespaceSelector:
+    matchNames: [iot-power]
+  endpoints:
+    - port: metrics
+      interval: 15s

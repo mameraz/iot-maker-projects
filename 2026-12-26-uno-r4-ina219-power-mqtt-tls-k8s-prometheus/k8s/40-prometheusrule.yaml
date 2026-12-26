@@ -1,0 +1,47 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ina219-power
+  namespace: iot-power
+  labels:
+    release: kube-prometheus-stack   # must match your Helm release name
+spec:
+  groups:
+    - name: ina219.power.rules
+      rules:
+        - alert: PowerExporterDown
+          expr: up{job="ina219-power-exporter"} == 0
+          for: 2m
+          labels: {severity: critical}
+          annotations:
+            summary: INA219 power exporter is not being scraped
+        - alert: PowerExporterBrokerDisconnected
+          expr: ina219_exporter_broker_connected == 0
+          for: 1m
+          labels: {severity: critical}
+          annotations:
+            summary: Power exporter lost its MQTT TLS session
+        - alert: PowerNodeSilent
+          expr: time() - ina219_last_message_timestamp_seconds > 60
+          for: 1m
+          labels: {severity: warning}
+          annotations:
+            summary: "No power telemetry from {{ $labels.device }} for over a minute"
+        - alert: PowerNodeOffline
+          expr: ina219_node_online == 0
+          for: 1m
+          labels: {severity: warning}
+          annotations:
+            summary: "Power node {{ $labels.device }} published its offline Last Will"
+        - alert: PowerOvercurrent
+          expr: ina219_overload == 1
+          for: 30s
+          labels: {severity: warning}
+          annotations:
+            summary: "Overcurrent reported by {{ $labels.device }}"
+        - alert: PowerUndervoltage
+          expr: ina219_undervoltage == 1
+          for: 30s
+          labels: {severity: warning}
+          annotations:
+            summary: "Undervoltage reported by {{ $labels.device }}"
