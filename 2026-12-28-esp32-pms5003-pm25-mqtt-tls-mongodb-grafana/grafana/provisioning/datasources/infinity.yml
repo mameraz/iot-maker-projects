@@ -1,0 +1,10 @@
+apiVersion: 1
+datasources:
+  - name: MongoQueryAPI
+    type: yesoreyeram-infinity-datasource
+    uid: mongoapi
+    access: proxy
+    isDefault: true
+    jsonData:
+      allowedHosts:
+        - http://query-api:8080
