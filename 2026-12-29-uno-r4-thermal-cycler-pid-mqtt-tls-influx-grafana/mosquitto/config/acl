@@ -1,0 +1,15 @@
+# Each device may only publish its own telemetry/status/event and read its own commands.
+# The MQTT username is the device id (cycler01, sim01, ...).
+pattern write lab/cycler/%u/telemetry
+pattern write lab/cycler/%u/status
+pattern write lab/cycler/%u/event
+pattern read lab/cycler/%u/cmd/#
+
+user telegraf
+topic read lab/cycler/+/telemetry
+topic read lab/cycler/+/event
+topic read lab/cycler/+/status
+
+user operator
+topic write lab/cycler/+/cmd/#
+topic read lab/cycler/#
