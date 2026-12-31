@@ -1,0 +1,344 @@
+{
+  "uid": "drip-esp32",
+  "title": "Educational IV Drip-Rate Monitor (ESP32)",
+  "tags": [
+    "iot",
+    "telemedicine",
+    "educational"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "device",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "drip-timescale"
+        },
+        "query": "SELECT DISTINCT device_id FROM drip_telemetry ORDER BY 1",
+        "refresh": 2,
+        "includeAll": false
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Drops per minute",
+      "datasource": {
+        "type": "postgres",
+        "uid": "drip-timescale"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "drip-timescale"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT drops_per_min FROM drip_telemetry WHERE device_id = '$device' ORDER BY time DESC LIMIT 1"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Estimated mL/h",
+      "datasource": {
+        "type": "postgres",
+        "uid": "drip-timescale"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "drip-timescale"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ml_per_h FROM drip_telemetry WHERE device_id = '$device' ORDER BY time DESC LIMIT 1"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Total drops",
+      "datasource": {
+        "type": "postgres",
+        "uid": "drip-timescale"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "drip-timescale"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT total_drops FROM drip_telemetry WHERE device_id = '$device' ORDER BY time DESC LIMIT 1"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Estimated volume (mL)",
+      "datasource": {
+        "type": "postgres",
+        "uid": "drip-timescale"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "drip-timescale"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT volume_ml FROM drip_telemetry WHERE device_id = '$device' ORDER BY time DESC LIMIT 1"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Drip rate",
+      "datasource": {
+        "type": "postgres",
+        "uid": "drip-timescale"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 16,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "drip-timescale"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time AS \"time\", drops_per_min, ml_per_h FROM drip_telemetry WHERE device_id = '$device' AND $__timeFilter(time) ORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Current state",
+      "datasource": {
+        "type": "postgres",
+        "uid": "drip-timescale"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "drip-timescale"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT state FROM drip_telemetry WHERE device_id = '$device' ORDER BY time DESC LIMIT 1"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "waiting": {
+                  "text": "waiting",
+                  "color": "blue"
+                },
+                "flowing": {
+                  "text": "flowing",
+                  "color": "green"
+                },
+                "slow": {
+                  "text": "slow",
+                  "color": "orange"
+                },
+                "fast": {
+                  "text": "fast",
+                  "color": "red"
+                },
+                "no_flow": {
+                  "text": "no flow",
+                  "color": "red"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "Recent events",
+      "datasource": {
+        "type": "postgres",
+        "uid": "drip-timescale"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "drip-timescale"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT time, event, detail->>'state' AS state, detail->>'drops_per_min' AS drops_per_min FROM drip_events WHERE device_id = '$device' AND $__timeFilter(time) ORDER BY time DESC LIMIT 50"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      }
+    }
+  ]
+}
