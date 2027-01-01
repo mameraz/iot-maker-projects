@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: bh1750-lux-exporter
+  namespace: iot-lux
+  labels:
+    release: kube-prometheus-stack   # must match your Helm release name
+spec:
+  selector:
+    matchLabels: {app: bh1750-lux-exporter}
+  namespaceSelector:
+    matchNames: [iot-lux]
+  endpoints:
+    - port: metrics
+      interval: 15s
