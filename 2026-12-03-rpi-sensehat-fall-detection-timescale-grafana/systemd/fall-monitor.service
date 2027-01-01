@@ -1,0 +1,14 @@
+[Unit]
+Description=Sense HAT fall monitor
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=$USER
+EnvironmentFile=/etc/fall-monitor.env
+ExecStart=/usr/bin/python3 /usr/local/bin/fall_monitor.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

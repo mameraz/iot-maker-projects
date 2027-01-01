@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WhatsApp Group Exporter</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="header">
+      <img class="logo" src="icons/icon48.png" alt="" width="32" height="32" />
+      <div>
+        <h1>Group member export</h1>
+        <p class="sub">WhatsApp Web → CSV</p>
+      </div>
+    </header>
+
+    <ol class="steps">
+      <li>Open <strong>WhatsApp Web</strong> and select a group.</li>
+      <li>Click the <strong>group name</strong> at the top to open group info.</li>
+      <li>Make sure the <strong>participants list</strong> is visible (click “View all” if you see it).</li>
+      <li>Click the button below.</li>
+    </ol>
+
+    <button id="exportBtn" type="button">Export group members to CSV</button>
+    <p id="status" class="status" role="status" aria-live="polite">Ready. Open a group info panel, then export.</p>
+
+    <p class="privacy">
+      Numbers and names are read from this tab only and saved as a CSV on your computer.
+      Nothing is uploaded. Use only for groups you belong to, and respect consent and local privacy laws.
+    </p>
+
+    <script src="export-utils.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

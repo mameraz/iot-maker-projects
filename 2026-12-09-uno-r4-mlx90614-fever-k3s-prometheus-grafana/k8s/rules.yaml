@@ -1,0 +1,33 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata: { name: vitals-rules, namespace: vitals, labels: { release: kps } }
+spec:
+  groups:
+    - name: vitals.temperature
+      rules:
+        - alert: FeverDetected
+          expr: |
+            vitals_est_core_temp_celsius >= 38.0
+            and on(patient, device) (time() - vitals_last_reading_timestamp_seconds) < 600
+          labels: { severity: warning }
+          annotations:
+            summary: "Fever for {{ $labels.patient }}: {{ $value | printf \"%.1f\" }} °C"
+            description: "Educational alert from {{ $labels.device }}. Confirm with a clinical thermometer."
+        - alert: HypothermiaSuspected
+          expr: |
+            vitals_est_core_temp_celsius < 35.0
+            and on(patient, device) (time() - vitals_last_reading_timestamp_seconds) < 600
+          labels: { severity: warning }
+          annotations:
+            summary: "Low temp for {{ $labels.patient }}: {{ $value | printf \"%.1f\" }} °C (often a bad read: too far or angled)"
+        - alert: VitalsStationOffline
+          expr: time() - vitals_last_seen_timestamp_seconds > 120
+          for: 1m
+          labels: { severity: critical }
+          annotations:
+            summary: "Station {{ $labels.device }} silent for {{ $value | humanizeDuration }}"
+        - alert: VitalsExporterDown
+          expr: up{job="vitals-exporter"} == 0
+          for: 2m
+          labels: { severity: critical }
+          annotations: { summary: "vitals-exporter is not being scraped" }

@@ -1,0 +1,17 @@
+[Unit]
+Description=Raspberry Pi health -> MQTT (TLS)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/pi-health
+EnvironmentFile=/home/pi/pi-health/pi.env
+ExecStart=/home/pi/pi-health/.venv/bin/python /home/pi/pi-health/pi_health.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,7 @@
+.env
+pi/pi.env
+mosquitto/certs/
+mosquitto/passwd
+*.key
+*.pem
+__pycache__/

@@ -1,0 +1,95 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mosquitto-config
+  namespace: iot-power
+data:
+  mosquitto.conf: |
+    listener 8883
+    protocol mqtt
+    cafile /mosquitto/certs/ca.crt
+    certfile /mosquitto/certs/server.crt
+    keyfile /mosquitto/certs/server.key
+    require_certificate false
+    tls_version tlsv1.2
+    allow_anonymous false
+    password_file /mosquitto/secrets/passwd
+    acl_file /mosquitto/config/acl
+    persistence false
+    log_dest stdout
+  acl: |
+    # Each device publishes only under its own device id.
+    user power-uno-r4-01
+    topic write iot/power/power-uno-r4-01/#
+
+    # Exporter reads telemetry and retained status for every power node.
+    user power-exporter
+    topic read iot/power/#
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mosquitto
+  namespace: iot-power
+  labels: {app: mosquitto}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: mosquitto}
+  template:
+    metadata:
+      labels: {app: mosquitto}
+    spec:
+      securityContext:
+        runAsUser: 1883
+        runAsGroup: 1883
+        fsGroup: 1883
+      containers:
+        - name: mosquitto
+          image: eclipse-mosquitto:2.0.20
+          ports:
+            - {name: mqtts, containerPort: 8883}
+          volumeMounts:
+            - {name: config, mountPath: /mosquitto/config, readOnly: true}
+            - {name: secrets, mountPath: /mosquitto/secrets, readOnly: true}
+            - {name: certs, mountPath: /mosquitto/certs, readOnly: true}
+          readinessProbe:
+            tcpSocket: {port: mqtts}
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket: {port: mqtts}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {memory: 128Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+      volumes:
+        - name: config
+          configMap: {name: mosquitto-config}
+        - name: secrets
+          secret:
+            secretName: mosquitto-passwd
+            defaultMode: 0440
+        - name: certs
+          secret:
+            secretName: mosquitto-tls
+            defaultMode: 0440
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mosquitto
+  namespace: iot-power
+  labels: {app: mosquitto}
+spec:
+  type: NodePort
+  selector: {app: mosquitto}
+  ports:
+    - name: mqtts
+      port: 8883
+      targetPort: mqtts
+      nodePort: 30883

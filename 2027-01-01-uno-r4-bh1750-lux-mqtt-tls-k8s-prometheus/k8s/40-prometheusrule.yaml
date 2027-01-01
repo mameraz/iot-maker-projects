@@ -1,0 +1,47 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: bh1750-lux
+  namespace: iot-lux
+  labels:
+    release: kube-prometheus-stack   # must match your Helm release name
+spec:
+  groups:
+    - name: bh1750.lux.rules
+      rules:
+        - alert: LuxExporterDown
+          expr: up{job="bh1750-lux-exporter"} == 0
+          for: 2m
+          labels: {severity: critical}
+          annotations:
+            summary: BH1750 lux exporter is not being scraped
+        - alert: LuxExporterBrokerDisconnected
+          expr: bh1750_exporter_broker_connected == 0
+          for: 1m
+          labels: {severity: critical}
+          annotations:
+            summary: Lux exporter lost its MQTT TLS session
+        - alert: LuxNodeSilent
+          expr: time() - bh1750_last_message_timestamp_seconds > 60
+          for: 1m
+          labels: {severity: warning}
+          annotations:
+            summary: "No lux telemetry from {{ $labels.device }} for over a minute"
+        - alert: LuxNodeOffline
+          expr: bh1750_node_online == 0
+          for: 1m
+          labels: {severity: warning}
+          annotations:
+            summary: "Lux node {{ $labels.device }} published its offline Last Will"
+        - alert: LuxLowLight
+          expr: bh1750_low_light == 1
+          for: 2m
+          labels: {severity: warning}
+          annotations:
+            summary: "Median illuminance on {{ $labels.device }} stayed below 50 lux"
+        - alert: LuxSensorFault
+          expr: bh1750_sensor_ok == 0
+          for: 30s
+          labels: {severity: warning}
+          annotations:
+            summary: "BH1750 read failed on {{ $labels.device }}"

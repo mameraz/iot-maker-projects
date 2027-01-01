@@ -1,0 +1,59 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.20
+    container_name: rack-mosquitto
+    restart: unless-stopped
+    ports:
+      - "8883:8883"
+    volumes:
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/config/acl:/mosquitto/config/acl:ro
+      - ./mosquitto/config/passwd:/mosquitto/config/passwd:ro
+      - ./certs:/mosquitto/certs:ro
+      - mosquitto_data:/mosquitto/data
+
+  mongodb:
+    image: mongo:7.0
+    container_name: rack-mongodb
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASS}
+      MONGO_APP_DB: ${MONGO_APP_DB:-rack_monitor}
+      MONGO_APP_USER: ${MONGO_APP_USER:-rack_ingest}
+      MONGO_APP_PASS: ${MONGO_APP_PASS}
+    volumes:
+      - ./mongo/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  nodered:
+    build: ./nodered
+    container_name: rack-nodered
+    restart: unless-stopped
+    depends_on:
+      mosquitto:
+        condition: service_started
+      mongodb:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:1880:1880"
+    env_file:
+      - .env
+      - ./nodered/.nodered.env
+    environment:
+      MONGO_URI: mongodb://${MONGO_APP_USER}:${MONGO_APP_PASS}@mongodb:27017/${MONGO_APP_DB:-rack_monitor}?authSource=${MONGO_APP_DB:-rack_monitor}
+    volumes:
+      - ./nodered/settings.js:/data/settings.js:ro
+      - ./nodered/flows.json:/data/flows.json
+      - ./certs/ca.crt:/certs/ca.crt:ro
+
+volumes:
+  mosquitto_data:
+  mongo_data:

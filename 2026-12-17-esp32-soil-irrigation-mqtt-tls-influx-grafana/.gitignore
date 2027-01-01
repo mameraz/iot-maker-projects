@@ -1,0 +1,10 @@
+# Real secrets and generated material: never commit
+.env
+firmware/esp32_irrigation/secrets.h
+mosquitto/certs/
+mosquitto/auth/
+*.key
+*.pem
+*.srl
+__pycache__/
+.venv/

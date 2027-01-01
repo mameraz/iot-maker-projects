@@ -1,0 +1,11 @@
+# Per-device ACLs. The device username must equal its DEVICE_ID.
+
+user fridge-01
+topic write home/fridge/fridge-01/telemetry
+topic write home/fridge/fridge-01/event
+topic write home/fridge/fridge-01/status
+
+user ingest
+topic read home/fridge/+/telemetry
+topic read home/fridge/+/event
+topic read home/fridge/+/status

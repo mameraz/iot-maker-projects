@@ -1,0 +1,31 @@
+fullnameOverride: kps
+
+grafana:
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      searchNamespace: ALL
+
+prometheus:
+  prometheusSpec:
+    # Mounted at /etc/prometheus/secrets/arduino-scrape-auth/
+    secrets:
+      - arduino-scrape-auth
+    additionalScrapeConfigs:
+      - job_name: arduino-r4-distance
+        scrape_interval: 15s
+        scrape_timeout: 5s
+        metrics_path: /metrics
+        basic_auth:
+          username: prom
+          password_file: /etc/prometheus/secrets/arduino-scrape-auth/password
+        static_configs:
+          - targets: ["192.168.1.50:9100"]   # <-- your Arduino IP
+            labels:
+              device: uno-r4-01
+              location: lab

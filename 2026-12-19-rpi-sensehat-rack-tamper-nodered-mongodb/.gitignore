@@ -1,0 +1,19 @@
+# Secrets & generated credentials
+.env
+pi/pi.env
+nodered/.nodered.env
+mosquitto/config/passwd
+
+# TLS certificates & keys
+certs/
+*.key
+*.pem
+*.crt
+*.srl
+*.csr
+
+# Runtime data & caches
+nodered/data/
+__pycache__/
+*.pyc
+.venv/

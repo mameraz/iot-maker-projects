@@ -1,0 +1,5 @@
+user device_eda
+topic write eda/+/telemetry
+
+user ingest
+topic read eda/+/telemetry

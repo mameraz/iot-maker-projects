@@ -1,0 +1,14 @@
+# Least-privilege per-device ACLs
+# Device user can only publish telemetry/status/events under its own prefix and read its own cmd topic
+user rack-pi-01
+topic write rack/rack-pi-01/telemetry
+topic write rack/rack-pi-01/status
+topic write rack/rack-pi-01/event
+topic read rack/rack-pi-01/cmd
+
+# Node-RED ingest service can subscribe to all rack devices and send ack commands
+user nodered-ingest
+topic read rack/+/telemetry
+topic read rack/+/status
+topic read rack/+/event
+topic write rack/+/cmd

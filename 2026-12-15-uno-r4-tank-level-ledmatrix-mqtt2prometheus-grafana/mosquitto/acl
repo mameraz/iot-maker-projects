@@ -1,0 +1,13 @@
+# Device: publish its own state/status, read only its own config
+user tank01
+topic write tanks/tank01/state
+topic write tanks/tank01/status
+topic read tanks/tank01/config
+
+# Exporter: read-only on state topics
+user m2p
+topic read tanks/+/state
+
+# Operator (you): everything under tanks/
+user ops
+topic readwrite tanks/#

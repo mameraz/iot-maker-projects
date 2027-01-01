@@ -1,0 +1,9 @@
+.env
+secrets.h
+**/secrets.h
+mosquitto/certs/
+mosquitto/passwd
+*.key
+*.pem
+__pycache__/
+.venv/

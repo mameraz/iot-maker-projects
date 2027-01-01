@@ -1,0 +1,29 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports: ["8883:8883"]
+    volumes:
+      - ./mosquitto/config:/mosquitto/config:ro
+      - ./certs:/mosquitto/certs:ro
+      - mosq-data:/mosquitto/data
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASS}
+    ports: ["127.0.0.1:27017:27017"]   # localhost only
+    volumes: [mongo-data:/data/db]
+    restart: unless-stopped
+
+  ingest:
+    build: ./ingest
+    env_file: .env
+    volumes: [./certs/ca.crt:/certs/ca.crt:ro]
+    depends_on: [mosquitto, mongo]
+    restart: unless-stopped
+
+volumes:
+  mosq-data:
+  mongo-data:

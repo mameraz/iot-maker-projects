@@ -1,0 +1,40 @@
+# hikhvar/mqtt2prometheus: turns JSON MQTT payloads into Prometheus gauges.
+# Credentials come from MQTT2PROM_MQTT_USER / MQTT2PROM_MQTT_PASSWORD (docker-compose env).
+mqtt:
+  server: tls://mosquitto:8883
+  client_id: mqtt2prometheus
+  ca_cert: /certs/ca.crt
+  topic_path: tanks/+/state
+  device_id_regex: "tanks/(?P<deviceid>[^/]+)/state"   # becomes the "sensor" label
+  qos: 0
+cache:
+  timeout: 3m          # series disappear if a tank goes silent -> absent_over_time alert
+metrics:
+  - prom_name: tank_level_percent
+    mqtt_name: level_pct
+    help: Tank fill level in percent
+    type: gauge
+  - prom_name: tank_distance_cm
+    mqtt_name: distance_cm
+    help: Sensor-to-surface distance in cm
+    type: gauge
+  - prom_name: tank_reading_valid
+    mqtt_name: valid
+    help: 1 if the last ultrasonic reading was valid
+    type: gauge
+  - prom_name: tank_alarm_low
+    mqtt_name: alarm_low
+    help: Device-side low-level alarm (with hysteresis)
+    type: gauge
+  - prom_name: tank_alarm_high
+    mqtt_name: alarm_high
+    help: Device-side high-level alarm (with hysteresis)
+    type: gauge
+  - prom_name: tank_wifi_rssi_dbm
+    mqtt_name: rssi
+    help: Wi-Fi RSSI in dBm
+    type: gauge
+  - prom_name: tank_uptime_seconds
+    mqtt_name: uptime_s
+    help: Device uptime in seconds
+    type: gauge

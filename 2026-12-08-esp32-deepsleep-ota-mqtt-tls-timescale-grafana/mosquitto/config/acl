@@ -1,0 +1,5 @@
+# A sensor node may publish ONLY to its own topic (MQTT username = DEVICE_ID)
+pattern write sensors/%u/env
+
+user bridge
+topic read sensors/+/env

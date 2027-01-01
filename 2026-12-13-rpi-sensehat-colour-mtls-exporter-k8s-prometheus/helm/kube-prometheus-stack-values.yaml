@@ -1,0 +1,22 @@
+
+# helm upgrade --install kps prometheus-community/kube-prometheus-stack \
+#   -n monitoring -f helm/kube-prometheus-stack-values.yaml
+prometheus:
+  prometheusSpec:
+    # Pick up ServiceMonitors / PrometheusRules without the "release" label
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    retention: 15d
+
+grafana:
+  admin:
+    # Created with kubectl (see README); no password in this file
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: ALL

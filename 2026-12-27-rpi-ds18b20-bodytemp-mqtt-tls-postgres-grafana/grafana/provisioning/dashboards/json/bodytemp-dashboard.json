@@ -1,0 +1,408 @@
+{
+  "uid": "bodytemp-ds18b20",
+  "title": "Body-Temperature Trend Logger (Raspberry Pi + DS18B20) — educational only",
+  "tags": [
+    "iot",
+    "raspberry-pi",
+    "ds18b20",
+    "telemedicine",
+    "educational"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "device",
+        "type": "query",
+        "datasource": {
+          "type": "postgres",
+          "uid": "bodytemp-postgres"
+        },
+        "refresh": 2,
+        "query": "SELECT DISTINCT device_id FROM bodytemp_readings ORDER BY 1",
+        "definition": "SELECT DISTINCT device_id FROM bodytemp_readings ORDER BY 1"
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Probe temperature (median)",
+      "datasource": {
+        "type": "postgres",
+        "uid": "bodytemp-postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "bodytemp-postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT probe_avg_c FROM bodytemp_readings WHERE device_id = '$device' ORDER BY time DESC LIMIT 1"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 35
+              },
+              {
+                "color": "orange",
+                "value": 37.8
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "State",
+      "datasource": {
+        "type": "postgres",
+        "uid": "bodytemp-postgres"
+      },
+      "gridPos": {
+        "x": 5,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "bodytemp-postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT state FROM bodytemp_readings WHERE device_id = '$device' ORDER BY time DESC LIMIT 1"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "normal": {
+                  "color": "green",
+                  "text": "normal"
+                },
+                "fever": {
+                  "color": "orange",
+                  "text": "above threshold"
+                },
+                "low": {
+                  "color": "blue",
+                  "text": "below threshold"
+                },
+                "probe_off": {
+                  "color": "yellow",
+                  "text": "probe off"
+                },
+                "probe_fault": {
+                  "color": "red",
+                  "text": "probe fault"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Rate of change",
+      "datasource": {
+        "type": "postgres",
+        "uid": "bodytemp-postgres"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "bodytemp-postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT rate_c_per_h FROM bodytemp_readings WHERE device_id = '$device' ORDER BY time DESC LIMIT 1"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 2,
+          "displayName": "°C/h"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Ambient (Sense HAT)",
+      "datasource": {
+        "type": "postgres",
+        "uid": "bodytemp-postgres"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "bodytemp-postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT ambient_c FROM bodytemp_readings WHERE device_id = '$device' ORDER BY time DESC LIMIT 1"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Probe minus ambient",
+      "datasource": {
+        "type": "postgres",
+        "uid": "bodytemp-postgres"
+      },
+      "gridPos": {
+        "x": 19,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "bodytemp-postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT delta_c FROM bodytemp_readings WHERE device_id = '$device' ORDER BY time DESC LIMIT 1"
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 2
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Probe, rolling median and ambient",
+      "datasource": {
+        "type": "postgres",
+        "uid": "bodytemp-postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 16,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "bodytemp-postgres"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time AS \"time\", probe_c AS \"probe\", probe_avg_c AS \"median\", ambient_c AS \"ambient\"\nFROM bodytemp_readings\nWHERE device_id = '$device' AND $__timeFilter(time)\nORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 2,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Rate of change (°C/h)",
+      "datasource": {
+        "type": "postgres",
+        "uid": "bodytemp-postgres"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 8,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "bodytemp-postgres"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT time AS \"time\", rate_c_per_h AS \"rate\"\nFROM bodytemp_readings\nWHERE device_id = '$device' AND $__timeFilter(time)\nORDER BY time"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2,
+          "custom": {
+            "lineWidth": 2
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "hidden",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Events, markers and connection status",
+      "datasource": {
+        "type": "postgres",
+        "uid": "bodytemp-postgres"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "bodytemp-postgres"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT time AS \"time\", event AS \"event\", detail AS \"detail\"\nFROM bodytemp_events\nWHERE device_id = '$device' AND $__timeFilter(time)\nORDER BY time DESC\nLIMIT 100"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    }
+  ]
+}

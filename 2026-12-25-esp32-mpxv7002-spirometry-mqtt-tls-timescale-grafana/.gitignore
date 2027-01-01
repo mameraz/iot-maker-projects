@@ -1,0 +1,8 @@
+.env
+firmware/spirometry_node/secrets.h
+mosquitto/certs/*
+!mosquitto/certs/.gitkeep
+mosquitto/config/passwd
+__pycache__/
+*.pyc
+.venv/

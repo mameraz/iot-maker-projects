@@ -1,0 +1,256 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bh1750-lux-dashboard
+  namespace: iot-lux
+  labels:
+    grafana_dashboard: "1"   # picked up by the kube-prometheus-stack Grafana sidecar
+data:
+  bh1750-lux.json: |
+    {
+      "title": "BH1750 ambient light monitor",
+      "uid": "bh1750-lux",
+      "schemaVersion": 39,
+      "version": 1,
+      "refresh": "15s",
+      "time": {
+        "from": "now-1h",
+        "to": "now"
+      },
+      "tags": [
+        "iot",
+        "lux",
+        "bh1750"
+      ],
+      "panels": [
+        {
+          "id": 1,
+          "title": "Illuminance",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 0,
+            "w": 6,
+            "h": 5
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "lux"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "bh1750_lux",
+              "legendFormat": "{{device}}"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "title": "Median lux",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 6,
+            "y": 0,
+            "w": 6,
+            "h": 5
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "lux"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "bh1750_lux_median",
+              "legendFormat": "{{device}}"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "title": "Lux-hours since boot",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 0,
+            "w": 6,
+            "h": 5
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "bh1750_lux_hours",
+              "legendFormat": "{{device}}"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "title": "Low light",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 18,
+            "y": 0,
+            "w": 6,
+            "h": 5
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "bh1750_low_light",
+              "legendFormat": "{{device}}"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "title": "Illuminance over time",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 5,
+            "w": 16,
+            "h": 8
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "lux"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "bh1750_lux",
+              "legendFormat": "{{device}} lux"
+            },
+            {
+              "refId": "B",
+              "expr": "bh1750_lux_median",
+              "legendFormat": "{{device}} median"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "title": "Node online",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 16,
+            "y": 5,
+            "w": 8,
+            "h": 8
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "bh1750_node_online",
+              "legendFormat": "{{device}}"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "title": "Wi-Fi RSSI",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 13,
+            "w": 12,
+            "h": 7
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "dBm"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "bh1750_wifi_rssi_dbm",
+              "legendFormat": "{{device}}"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "title": "Sensor OK",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 13,
+            "w": 12,
+            "h": 7
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "none"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "bh1750_sensor_ok",
+              "legendFormat": "{{device}}"
+            }
+          ]
+        }
+      ]
+    }

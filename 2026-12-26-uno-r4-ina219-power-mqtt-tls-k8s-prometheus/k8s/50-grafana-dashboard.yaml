@@ -1,0 +1,307 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ina219-power-dashboard
+  namespace: iot-power
+  labels:
+    grafana_dashboard: "1"   # picked up by the kube-prometheus-stack Grafana sidecar
+data:
+  ina219-power.json: |
+    {
+      "title": "INA219 DC power monitor",
+      "uid": "ina219-power",
+      "schemaVersion": 39,
+      "version": 1,
+      "refresh": "15s",
+      "time": {
+        "from": "now-1h",
+        "to": "now"
+      },
+      "tags": [
+        "iot",
+        "power",
+        "ina219"
+      ],
+      "panels": [
+        {
+          "id": 1,
+          "title": "Load voltage",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 0,
+            "w": 6,
+            "h": 5
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "volt"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "ina219_load_voltage_volts",
+              "legendFormat": "{{device}}"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "title": "Current",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 6,
+            "y": 0,
+            "w": 6,
+            "h": 5
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "mA"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "ina219_current_milliamps",
+              "legendFormat": "{{device}}"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "title": "Power",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 0,
+            "w": 6,
+            "h": 5
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "watt"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "ina219_power_milliwatts / 1000",
+              "legendFormat": "{{device}}"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "title": "Energy since boot",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 18,
+            "y": 0,
+            "w": 6,
+            "h": 5
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "watth"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "ina219_energy_watt_hours",
+              "legendFormat": "{{device}}"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "title": "Load voltage",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 5,
+            "w": 12,
+            "h": 8
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "volt"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "ina219_load_voltage_volts",
+              "legendFormat": "{{device}}"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "title": "Power",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 5,
+            "w": 12,
+            "h": 8
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "watt"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "ina219_power_milliwatts / 1000",
+              "legendFormat": "{{device}}"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "title": "Node online",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 13,
+            "w": 6,
+            "h": 4
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "ina219_node_online",
+              "legendFormat": "{{device}}"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "title": "Seconds since telemetry",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 6,
+            "y": 13,
+            "w": 6,
+            "h": 4
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "time() - ina219_last_message_timestamp_seconds",
+              "legendFormat": "{{device}}"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "title": "Overload",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 13,
+            "w": 6,
+            "h": 4
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "ina219_overload",
+              "legendFormat": "{{device}}"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "title": "Wi-Fi RSSI",
+          "type": "stat",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "gridPos": {
+            "x": 18,
+            "y": 13,
+            "w": 6,
+            "h": 4
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "dBm"
+            },
+            "overrides": []
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "ina219_wifi_rssi_dbm",
+              "legendFormat": "{{device}}"
+            }
+          ]
+        }
+      ]
+    }

@@ -1,0 +1,16 @@
+# Telegraf (ingest) may only read EMG data
+user telegraf
+topic read emg/+/metrics
+topic read emg/+/events
+topic read emg/+/status
+
+# Operator console may watch everything and send commands
+user operator
+topic read emg/#
+topic write emg/+/cmd
+
+# Each device may only use its own subtree (MQTT username == DEVICE_ID)
+pattern write emg/%u/metrics
+pattern write emg/%u/events
+pattern write emg/%u/status
+pattern read emg/%u/cmd

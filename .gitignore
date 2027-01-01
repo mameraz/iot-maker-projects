@@ -1,0 +1,27 @@
+# Secrets and local credentials — copy from the *.example templates instead
+.env
+.env.*
+!.env.example
+secrets.h
+arduino_secrets.h
+pi.env
+certs/
+*.key
+*.pem
+passwd
+mosquitto/config/passwd
+
+# Python / JS
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+node_modules/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

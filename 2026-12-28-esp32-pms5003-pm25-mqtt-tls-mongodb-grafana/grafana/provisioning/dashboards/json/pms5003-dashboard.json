@@ -1,0 +1,386 @@
+{
+  "uid": "pms5003-air",
+  "title": "ESP32 PMS5003 Particulate Monitor",
+  "tags": [
+    "iot",
+    "esp32",
+    "air-quality"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "device",
+        "type": "textbox",
+        "label": "Device",
+        "query": "pms-01",
+        "current": {
+          "text": "pms-01",
+          "value": "pms-01"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "PM1.0, PM2.5 and PM10 (µg/m³)",
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "mongoapi"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: µg/m³",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "mongoapi"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "url": "http://query-api:8080/api/readings?device=${device}&from=${__from}&to=${__to}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "ts",
+              "text": "Time",
+              "type": "timestamp"
+            },
+            {
+              "selector": "pm1_0",
+              "text": "PM1.0",
+              "type": "number"
+            },
+            {
+              "selector": "pm2_5",
+              "text": "PM2.5",
+              "type": "number"
+            },
+            {
+              "selector": "pm10",
+              "text": "PM10",
+              "type": "number"
+            },
+            {
+              "selector": "aqi_pm25",
+              "text": "AQI (PM2.5)",
+              "type": "number"
+            }
+          ],
+          "parser": "backend"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Latest PM2.5",
+      "gridPos": {
+        "h": 4,
+        "w": 8,
+        "x": 16,
+        "y": 0
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "mongoapi"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: µg/m³",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 15
+              },
+              {
+                "color": "red",
+                "value": 35
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^PM2.5$/"
+        },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "mongoapi"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "url": "http://query-api:8080/api/latest?device=${device}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "pm2_5",
+              "text": "PM2.5",
+              "type": "number"
+            }
+          ],
+          "parser": "backend"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Latest PM2.5 AQI (educational)",
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 16,
+        "y": 4
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "mongoapi"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 51
+              },
+              {
+                "color": "orange",
+                "value": 101
+              },
+              {
+                "color": "red",
+                "value": 151
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^AQI/"
+        },
+        "colorMode": "value",
+        "graphMode": "none"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "mongoapi"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "url": "http://query-api:8080/api/latest?device=${device}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "aqi_pm25",
+              "text": "AQI",
+              "type": "number"
+            }
+          ],
+          "parser": "backend"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Particle counts per 0.1 L",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 9
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "mongoapi"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 5
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "mongoapi"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "url": "http://query-api:8080/api/readings?device=${device}&from=${__from}&to=${__to}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "ts",
+              "text": "Time",
+              "type": "timestamp"
+            },
+            {
+              "selector": "n0_3",
+              "text": ">0.3 µm",
+              "type": "number"
+            },
+            {
+              "selector": "n0_5",
+              "text": ">0.5 µm",
+              "type": "number"
+            },
+            {
+              "selector": "n1_0",
+              "text": ">1.0 µm",
+              "type": "number"
+            },
+            {
+              "selector": "n2_5",
+              "text": ">2.5 µm",
+              "type": "number"
+            }
+          ],
+          "parser": "backend"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Events",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 9
+      },
+      "datasource": {
+        "type": "yesoreyeram-infinity-datasource",
+        "uid": "mongoapi"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "mongoapi"
+          },
+          "type": "json",
+          "source": "url",
+          "format": "table",
+          "url": "http://query-api:8080/api/events?device=${device}&from=${__from}&to=${__to}",
+          "url_options": {
+            "method": "GET",
+            "data": ""
+          },
+          "root_selector": "",
+          "columns": [
+            {
+              "selector": "ts",
+              "text": "Time",
+              "type": "timestamp"
+            },
+            {
+              "selector": "event",
+              "text": "Event",
+              "type": "string"
+            },
+            {
+              "selector": "detail",
+              "text": "Detail",
+              "type": "string"
+            }
+          ],
+          "parser": "backend"
+        }
+      ]
+    }
+  ]
+}

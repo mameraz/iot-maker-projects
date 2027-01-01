@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bh1750-lux-exporter
+  namespace: iot-lux
+  labels: {app: bh1750-lux-exporter}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: bh1750-lux-exporter}
+  template:
+    metadata:
+      labels: {app: bh1750-lux-exporter}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: exporter
+          image: bh1750-lux-exporter:1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: MQTT_HOST, value: mosquitto}
+            - {name: MQTT_PORT, value: "8883"}
+            - {name: MQTT_CA_CERT, value: /certs/ca.crt}
+            - name: MQTT_USERNAME
+              valueFrom: {secretKeyRef: {name: exporter-mqtt, key: username}}
+            - name: MQTT_PASSWORD
+              valueFrom: {secretKeyRef: {name: exporter-mqtt, key: password}}
+          ports:
+            - {name: metrics, containerPort: 9108}
+          volumeMounts:
+            - {name: ca, mountPath: /certs, readOnly: true}
+          readinessProbe:
+            httpGet: {path: /metrics, port: metrics}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 20m, memory: 48Mi}
+            limits: {memory: 128Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+      volumes:
+        - name: ca
+          secret:
+            secretName: mosquitto-ca
+            defaultMode: 0444
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bh1750-lux-exporter
+  namespace: iot-lux
+  labels: {app: bh1750-lux-exporter}
+spec:
+  selector: {app: bh1750-lux-exporter}
+  ports:
+    - {name: metrics, port: 9108, targetPort: metrics}

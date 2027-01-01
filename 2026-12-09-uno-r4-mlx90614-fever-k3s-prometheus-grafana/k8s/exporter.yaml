@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: vitals-exporter, namespace: vitals }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: vitals-exporter } }
+  template:
+    metadata: { labels: { app: vitals-exporter } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: exporter
+          image: vitals-exporter:0.1
+          imagePullPolicy: Never
+          ports: [{ containerPort: 9105, name: metrics }]
+          env:
+            - name: MQTT_USER
+              valueFrom: { secretKeyRef: { name: exporter-mqtt, key: MQTT_USER } }
+            - name: MQTT_PASS
+              valueFrom: { secretKeyRef: { name: exporter-mqtt, key: MQTT_PASS } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: ["ALL"] } }
+          volumeMounts: [{ name: ca, mountPath: /certs, readOnly: true }]
+          resources: { requests: { cpu: 10m, memory: 32Mi }, limits: { memory: 128Mi } }
+      volumes:
+        - name: ca
+          secret: { secretName: mosquitto-tls, items: [{ key: ca.crt, path: ca.crt }] }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: vitals-exporter, namespace: vitals, labels: { app: vitals-exporter } }
+spec:
+  selector: { app: vitals-exporter }
+  ports: [{ name: metrics, port: 9105, targetPort: 9105 }]
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: { name: vitals-exporter, namespace: vitals, labels: { release: kps } }
+spec:
+  selector: { matchLabels: { app: vitals-exporter } }
+  endpoints: [{ port: metrics, interval: 15s }]

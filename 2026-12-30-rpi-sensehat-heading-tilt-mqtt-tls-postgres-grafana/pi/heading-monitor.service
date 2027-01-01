@@ -1,0 +1,21 @@
+[Unit]
+Description=Sense HAT v2 heading and tilt alignment monitor (MQTT TLS)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=heading
+Group=heading
+SupplementaryGroups=i2c
+EnvironmentFile=/etc/heading/pi.env
+ExecStart=/opt/heading/venv/bin/python /opt/heading/heading_monitor.py
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

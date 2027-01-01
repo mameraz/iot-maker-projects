@@ -1,0 +1,12 @@
+# secrets and generated keys - never commit
+.env
+pki/
+mosquitto/certs/
+mosquitto/auth/
+pi/resp.env
+pi/ca.crt
+*.key
+*.crt
+# python
+__pycache__/
+.venv/

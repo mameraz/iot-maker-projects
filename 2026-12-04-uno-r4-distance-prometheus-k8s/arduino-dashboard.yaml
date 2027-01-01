@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: arduino-distance-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  arduino-distance.json: |
+    {
+      "title": "Arduino R4 Distance",
+      "uid": "arduino-r4-distance",
+      "schemaVersion": 39,
+      "refresh": "15s",
+      "time": { "from": "now-1h", "to": "now" },
+      "panels": [
+        {
+          "type": "timeseries", "title": "Distance (cm)",
+          "gridPos": { "h": 10, "w": 16, "x": 0, "y": 0 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [{ "refId": "A",
+            "expr": "iot_distance_cm{job=\"arduino-r4-distance\"} and on(instance) iot_distance_valid == 1",
+            "legendFormat": "{{device}}" }],
+          "fieldConfig": { "defaults": { "unit": "lengthcm" }, "overrides": [] }
+        },
+        {
+          "type": "stat", "title": "Online",
+          "gridPos": { "h": 5, "w": 8, "x": 16, "y": 0 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [{ "refId": "A", "expr": "up{job=\"arduino-r4-distance\"}" }],
+          "fieldConfig": { "defaults": {
+            "mappings": [{ "type": "value", "options": {
+              "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }]
+          }, "overrides": [] }
+        },
+        {
+          "type": "stat", "title": "Wi-Fi RSSI",
+          "gridPos": { "h": 5, "w": 8, "x": 16, "y": 5 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [{ "refId": "A", "expr": "iot_wifi_rssi_dbm{job=\"arduino-r4-distance\"}" }],
+          "fieldConfig": { "defaults": { "unit": "dBm" }, "overrides": [] }
+        },
+        {
+          "type": "timeseries", "title": "Read errors / 5m",
+          "gridPos": { "h": 8, "w": 24, "x": 0, "y": 10 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "targets": [{ "refId": "A",
+            "expr": "increase(iot_read_errors_total{job=\"arduino-r4-distance\"}[5m])",
+            "legendFormat": "{{device}}" }]
+        }
+      ]
+    }

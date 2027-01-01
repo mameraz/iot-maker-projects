@@ -1,0 +1,67 @@
+
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: sensehat-exporter
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: sensehat-exporter
+spec:
+  groups:
+    - name: sensehat.rules
+      rules:
+        - record: sensehat:pressure_hpa:delta3h
+          expr: delta(sensehat_pressure_hpa[3h])
+
+        - alert: SenseHatExporterDown
+          expr: up{job="sensehat-exporter"} == 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: Sense HAT exporter unreachable
+            description: Prometheus cannot scrape {{ $labels.instance }} (network, TLS or service down).
+
+        - alert: SenseHatSensorStale
+          expr: time() - sensehat_last_success_timestamp_seconds > 120
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: Sense HAT readings are stale
+            description: No successful sensor read for over 2 minutes on {{ $labels.instance }}.
+
+        - alert: SenseHatReadErrors
+          expr: increase(sensehat_read_errors_total[10m]) > 5
+          labels:
+            severity: info
+          annotations:
+            summary: Sense HAT read errors
+            description: "{{ $value | humanize }} failed reads in 10 minutes."
+
+        - alert: SenseHatHighHumidity
+          expr: avg_over_time(sensehat_humidity_percent[10m]) > 65
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Room humidity high
+            description: "Humidity averaged {{ $value | humanize }}% for 10 minutes (mould risk)."
+
+        - alert: SenseHatPressureFalling
+          expr: sensehat:pressure_hpa:delta3h < -3
+          for: 15m
+          labels:
+            severity: info
+          annotations:
+            summary: Pressure falling fast
+            description: "Pressure dropped {{ $value | humanize }} hPa in 3 hours (weather change likely)."
+
+        - alert: SenseHatColourSaturated
+          expr: max_over_time(sensehat_colour_saturated[10m]) == 1
+          for: 10m
+          labels:
+            severity: info
+          annotations:
+            summary: Colour sensor saturated
+            description: The clear channel is at full scale. Lower COLOUR_GAIN or COLOUR_INTEGRATION_CYCLES.

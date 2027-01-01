@@ -1,0 +1,7 @@
+.env
+firmware/ppg_hrv_node/arduino_secrets.h
+mosquitto/certs/*
+!mosquitto/certs/.gitkeep
+mosquitto/config/passwd
+__pycache__/
+*.pyc

@@ -1,0 +1,228 @@
+[
+  {
+    "id": "tab-rack-monitor",
+    "type": "tab",
+    "label": "Rack Tamper & Env Monitor",
+    "disabled": false,
+    "info": "Verifies HMAC-SHA256 on MQTT TLS telemetry, stores into MongoDB time-series & alerts collections, and serves /rack/summary."
+  },
+  {
+    "id": "tls-mosquitto",
+    "type": "tls-config",
+    "name": "Mosquitto Local CA",
+    "cert": "",
+    "key": "",
+    "ca": "/certs/ca.crt",
+    "certname": "",
+    "keyname": "",
+    "caname": "ca.crt",
+    "servername": "mosquitto",
+    "verifyservercert": true,
+    "alpnprotocol": ""
+  },
+  {
+    "id": "mqtt-broker-cfg",
+    "type": "mqtt-broker",
+    "name": "Mosquitto TLS",
+    "broker": "mosquitto",
+    "port": "8883",
+    "tls": "tls-mosquitto",
+    "clientid": "nodered-rack-ingest",
+    "autoConnect": true,
+    "usetls": true,
+    "protocolVersion": "4",
+    "keepalive": "30",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthPayload": "",
+    "closeTopic": "",
+    "closeQos": "0",
+    "closePayload": "",
+    "willTopic": "",
+    "willQos": "0",
+    "willPayload": "",
+    "credentials": {}
+  },
+  {
+    "id": "mqtt-in-telemetry",
+    "type": "mqtt in",
+    "z": "tab-rack-monitor",
+    "name": "rack/+/telemetry",
+    "topic": "rack/+/telemetry",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "mqtt-broker-cfg",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 140,
+    "y": 120,
+    "wires": [
+      [
+        "fn-verify-and-store"
+      ]
+    ]
+  },
+  {
+    "id": "mqtt-in-status",
+    "type": "mqtt in",
+    "z": "tab-rack-monitor",
+    "name": "rack/+/status (LWT)",
+    "topic": "rack/+/status",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "mqtt-broker-cfg",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 240,
+    "wires": [
+      [
+        "fn-status-lwt"
+      ]
+    ]
+  },
+  {
+    "id": "mqtt-in-event",
+    "type": "mqtt in",
+    "z": "tab-rack-monitor",
+    "name": "rack/+/event (Ack)",
+    "topic": "rack/+/event",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "mqtt-broker-cfg",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 340,
+    "wires": [
+      [
+        "fn-handle-ack"
+      ]
+    ]
+  },
+  {
+    "id": "fn-verify-and-store",
+    "type": "function",
+    "z": "tab-rack-monitor",
+    "name": "Verify HMAC + Store MongoDB + Detect Excursions",
+    "func": "const crypto = global.get(\"crypto\");\nconst { MongoClient } = global.get(\"mongodb\");\n\nconst secret = env.get(\"RACK_HMAC_SECRET\") || \"\";\nconst mongoUri = env.get(\"MONGO_URI\");\nconst dbName = env.get(\"MONGO_APP_DB\") || \"rack_monitor\";\n\nasync function getDb() {\n  let client = global.get(\"mongoClient\");\n  if (!client) {\n    client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 5000 });\n    await client.connect();\n    global.set(\"mongoClient\", client);\n  }\n  return client.db(dbName);\n}\n\n(async () => {\n  try {\n    const db = await getDb();\n    const envMsg = msg.payload;\n    if (!envMsg || typeof envMsg !== \"object\" || typeof envMsg.body !== \"string\" || typeof envMsg.hmac_sha256 !== \"string\") {\n      await db.collection(\"security_rejects\").insertOne({\n        ts: new Date(),\n        topic: msg.topic,\n        reason: \"missing_hmac_envelope\",\n        raw: envMsg\n      });\n      node.warn(\"Rejected telemetry without HMAC envelope on \" + msg.topic);\n      return;\n    }\n\n    const expectedSig = crypto\n      .createHmac(\"sha256\", secret)\n      .update(envMsg.body, \"utf8\")\n      .digest(\"hex\");\n\n    const sigBuf = Buffer.from(envMsg.hmac_sha256, \"hex\");\n    const expBuf = Buffer.from(expectedSig, \"hex\");\n    const valid = sigBuf.length === expBuf.length && crypto.timingSafeEqual(sigBuf, expBuf);\n\n    if (!valid) {\n      await db.collection(\"security_rejects\").insertOne({\n        ts: new Date(),\n        topic: msg.topic,\n        reason: \"invalid_hmac\",\n        received_hmac: envMsg.hmac_sha256\n      });\n      node.warn(\"HMAC verification FAILED on \" + msg.topic);\n      return;\n    }\n\n    const p = JSON.parse(envMsg.body);\n    const ts = p.ts ? new Date(p.ts) : new Date();\n    const doc = {\n      ts,\n      meta: {\n        device_id: p.device_id || \"unknown\",\n        location: p.location || \"unknown\"\n      },\n      temp_c: Number(p.temp_c),\n      humidity_pct: Number(p.humidity_pct),\n      pressure_hpa: Number(p.pressure_hpa),\n      light_clear: p.light_clear === null || p.light_clear === undefined ? null : Number(p.light_clear),\n      shock_delta_g: Number(p.shock_delta_g || 0),\n      door_open: Boolean(p.door_open),\n      state: String(p.state || \"OK\"),\n      acknowledged: Boolean(p.acknowledged)\n    };\n\n    await db.collection(\"telemetry\").insertOne(doc);\n\n    const tempWarn = Number(env.get(\"TEMP_WARN_C\") || 30);\n    const tempAlarm = Number(env.get(\"TEMP_ALARM_C\") || 35);\n    const humHigh = Number(env.get(\"HUMIDITY_HIGH_PCT\") || 70);\n    const lightThr = Number(env.get(\"LIGHT_DOOR_OPEN_THRESHOLD\") || 120);\n    const shockThr = Number(env.get(\"SHOCK_DELTA_G_THRESHOLD\") || 0.35);\n\n    const reasons = [];\n    let severity = null;\n\n    if (doc.light_clear !== null && doc.light_clear >= lightThr) {\n      reasons.push(\"door_open_light:\" + doc.light_clear);\n      severity = \"CRITICAL\";\n    }\n    if (doc.shock_delta_g >= shockThr) {\n      reasons.push(\"chassis_shock_g:\" + doc.shock_delta_g);\n      severity = \"CRITICAL\";\n    }\n    if (doc.temp_c >= tempAlarm) {\n      reasons.push(\"temp_alarm_c:\" + doc.temp_c);\n      severity = \"CRITICAL\";\n    } else if (doc.temp_c >= tempWarn) {\n      reasons.push(\"temp_warn_c:\" + doc.temp_c);\n      severity = severity || \"WARNING\";\n    }\n    if (doc.humidity_pct >= humHigh) {\n      reasons.push(\"humidity_high_pct:\" + doc.humidity_pct);\n      severity = severity || \"WARNING\";\n    }\n\n    if (reasons.length > 0) {\n      const alertDoc = {\n        ts,\n        device_id: doc.meta.device_id,\n        location: doc.meta.location,\n        severity,\n        reasons,\n        temp_c: doc.temp_c,\n        humidity_pct: doc.humidity_pct,\n        light_clear: doc.light_clear,\n        shock_delta_g: doc.shock_delta_g,\n        acknowledged: doc.acknowledged\n      };\n      await db.collection(\"alerts\").insertOne(alertDoc);\n      node.send({ payload: alertDoc });\n    }\n  } catch (err) {\n    node.error(\"Ingest error: \" + err.message, msg);\n  }\n})();\nreturn null;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 450,
+    "y": 120,
+    "wires": [
+      [
+        "dbg-alerts"
+      ]
+    ]
+  },
+  {
+    "id": "fn-status-lwt",
+    "type": "function",
+    "z": "tab-rack-monitor",
+    "name": "Track Device Presence (LWT)",
+    "func": "const { MongoClient } = global.get(\"mongodb\");\nconst mongoUri = env.get(\"MONGO_URI\");\nconst dbName = env.get(\"MONGO_APP_DB\") || \"rack_monitor\";\n\nasync function getDb() {\n  let client = global.get(\"mongoClient\");\n  if (!client) {\n    client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 5000 });\n    await client.connect();\n    global.set(\"mongoClient\", client);\n  }\n  return client.db(dbName);\n}\n\n(async () => {\n  try {\n    const db = await getDb();\n    const p = msg.payload || {};\n    const deviceId = p.device_id || (msg.topic.split(\"/\")[1] || \"unknown\");\n    const status = p.status || \"unknown\";\n    const now = new Date();\n\n    await db.collection(\"device_status\").updateOne(\n      { device_id: deviceId },\n      { $set: { device_id: deviceId, status, updated_at: now } },\n      { upsert: true }\n    );\n\n    if (status === \"offline\") {\n      const alertDoc = {\n        ts: now,\n        device_id: deviceId,\n        severity: \"CRITICAL\",\n        reasons: [\"device_offline_lwt\"],\n        acknowledged: false\n      };\n      await db.collection(\"alerts\").insertOne(alertDoc);\n      node.send({ payload: alertDoc });\n    }\n  } catch (err) {\n    node.error(\"LWT handler error: \" + err.message, msg);\n  }\n})();\nreturn null;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 430,
+    "y": 240,
+    "wires": [
+      [
+        "dbg-alerts"
+      ]
+    ]
+  },
+  {
+    "id": "fn-handle-ack",
+    "type": "function",
+    "z": "tab-rack-monitor",
+    "name": "Verify HMAC + Mark Alerts Acked",
+    "func": "const crypto = global.get(\"crypto\");\nconst { MongoClient } = global.get(\"mongodb\");\nconst secret = env.get(\"RACK_HMAC_SECRET\") || \"\";\nconst mongoUri = env.get(\"MONGO_URI\");\nconst dbName = env.get(\"MONGO_APP_DB\") || \"rack_monitor\";\n\nasync function getDb() {\n  let client = global.get(\"mongoClient\");\n  if (!client) {\n    client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 5000 });\n    await client.connect();\n    global.set(\"mongoClient\", client);\n  }\n  return client.db(dbName);\n}\n\n(async () => {\n  try {\n    const db = await getDb();\n    const envMsg = msg.payload || {};\n    if (typeof envMsg.body !== \"string\" || typeof envMsg.hmac_sha256 !== \"string\") return;\n    const expected = crypto.createHmac(\"sha256\", secret).update(envMsg.body, \"utf8\").digest(\"hex\");\n    const a = Buffer.from(envMsg.hmac_sha256, \"hex\");\n    const b = Buffer.from(expected, \"hex\");\n    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return;\n\n    const p = JSON.parse(envMsg.body);\n    if (p.event === \"local_ack\" && p.device_id) {\n      await db.collection(\"alerts\").updateMany(\n        { device_id: p.device_id, acknowledged: false },\n        { $set: { acknowledged: true, acknowledged_at: new Date() } }\n      );\n      node.log(\"Acknowledged open alerts for \" + p.device_id);\n    }\n  } catch (err) {\n    node.error(\"Ack error: \" + err.message, msg);\n  }\n})();\nreturn null;",
+    "outputs": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 440,
+    "y": 340,
+    "wires": []
+  },
+  {
+    "id": "dbg-alerts",
+    "type": "debug",
+    "z": "tab-rack-monitor",
+    "name": "Alert Log",
+    "active": true,
+    "tosidebar": true,
+    "console": true,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "x": 740,
+    "y": 180,
+    "wires": []
+  },
+  {
+    "id": "http-in-summary",
+    "type": "http in",
+    "z": "tab-rack-monitor",
+    "name": "GET /rack/summary",
+    "url": "/rack/summary",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 460,
+    "wires": [
+      [
+        "fn-summary"
+      ]
+    ]
+  },
+  {
+    "id": "fn-summary",
+    "type": "function",
+    "z": "tab-rack-monitor",
+    "name": "Query MongoDB Summary",
+    "func": "const { MongoClient } = global.get(\"mongodb\");\nconst mongoUri = env.get(\"MONGO_URI\");\nconst dbName = env.get(\"MONGO_APP_DB\") || \"rack_monitor\";\n\nasync function getDb() {\n  let client = global.get(\"mongoClient\");\n  if (!client) {\n    client = new MongoClient(mongoUri, { serverSelectionTimeoutMS: 5000 });\n    await client.connect();\n    global.set(\"mongoClient\", client);\n  }\n  return client.db(dbName);\n}\n\n(async () => {\n  try {\n    const db = await getDb();\n    const [latest, openAlerts, rejectsCount, statuses] = await Promise.all([\n      db.collection(\"telemetry\").find().sort({ ts: -1 }).limit(5).toArray(),\n      db.collection(\"alerts\").find({ acknowledged: false }).sort({ ts: -1 }).limit(10).toArray(),\n      db.collection(\"security_rejects\").countDocuments(),\n      db.collection(\"device_status\").find().toArray()\n    ]);\n    msg.payload = {\n      generated_at: new Date().toISOString(),\n      devices: statuses,\n      open_alerts_count: openAlerts.length,\n      open_alerts: openAlerts,\n      security_rejects_total: rejectsCount,\n      latest_telemetry: latest\n    };\n    msg.statusCode = 200;\n    node.send(msg);\n  } catch (err) {\n    msg.statusCode = 500;\n    msg.payload = { error: err.message };\n    node.send(msg);\n  }\n})();\nreturn null;",
+    "outputs": 1,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 420,
+    "y": 460,
+    "wires": [
+      [
+        "http-out-summary"
+      ]
+    ]
+  },
+  {
+    "id": "http-out-summary",
+    "type": "http response",
+    "z": "tab-rack-monitor",
+    "name": "JSON Response",
+    "statusCode": "",
+    "headers": {
+      "content-type": "application/json"
+    },
+    "x": 670,
+    "y": 460,
+    "wires": []
+  }
+]
